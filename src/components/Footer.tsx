@@ -1,6 +1,6 @@
 import React from 'react';
-import { TARGET_AFFILIATE_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL, WHATSAPP_URL, WHATSAPP_DISPLAY } from '../types';
-import { Shield, ExternalLink, Send, Phone, Award, Bot, MessageSquare } from 'lucide-react';
+import { TARGET_AFFILIATE_URL, BROKER_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL, WHATSAPP_URL, WHATSAPP_DISPLAY } from '../types';
+import { Shield, ExternalLink, Send, Phone, Award, Bot, MessageSquare, Sparkles } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (
@@ -24,6 +24,15 @@ export const Footer: React.FC = () => {
               Tecnologia de Inteligência Artificial preditiva para Opções Binárias e Mentoria Profissional. Formando operadores disciplinados através de leitura institucional de velas, retração de M5, padrões de OTC e Certificado Oficial de Conclusão de 120 horas.
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px]">
+              <a 
+                href={BROKER_URL} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 text-fuchsia-400 hover:underline font-semibold"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Corretora Oficial HIOVE</span>
+              </a>
               <a 
                 href={WHATSAPP_COMMUNITY_URL} 
                 target="_blank" 
@@ -103,8 +112,19 @@ export const Footer: React.FC = () => {
                 <span>Plataforma CandleX-IA</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
+              <div>
+                <a
+                  href={BROKER_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-fuchsia-400 hover:text-fuchsia-300 font-semibold"
+                >
+                  <span>Cadastro HIOVE</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
               <p className="text-[11px] text-slate-400">
-                Acesse a sala de operações de Opções Binárias, o robô CandleX-IA e a emissão do certificado.
+                Acesse a sala de operações de Opções Binárias, o robô CandleX-IA e a corretora recomendada.
               </p>
             </div>
           </div>

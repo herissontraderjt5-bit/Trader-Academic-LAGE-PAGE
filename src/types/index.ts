@@ -30,6 +30,8 @@ export interface FaqItem {
 
 export const TARGET_AFFILIATE_URL = "https://trader-academic-mentoria.vercel.app/?ref=363B3";
 export const TELEGRAM_GROUP_URL = "https://t.me/+I-cQ-qziGpIzZjM5";
+export const BROKER_URL = "https://hiove.io/gSBstV";
+export const HIOVE_URL = "https://hiove.io/gSBstV";
 export const WHATSAPP_COMMUNITY_URL = "https://chat.whatsapp.com/EpFPyIgqOiFEiyXL5iQpXu";
 export const WHATSAPP_NUMBER = "5569999802629";
 export const WHATSAPP_DISPLAY = "(69) 99980-2629";

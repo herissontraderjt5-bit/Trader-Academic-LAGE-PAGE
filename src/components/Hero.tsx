@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { WHATSAPP_COMMUNITY_URL, LeadFormData } from '../types';
-import { Gift, MessageSquare } from 'lucide-react';
+import { TARGET_AFFILIATE_URL, BROKER_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL, LeadFormData } from '../types';
+import { Gift, MessageSquare, Bot, Sparkles, Send } from 'lucide-react';
 
 interface HeroProps {
   onLeadCaptured?: (data: LeadFormData) => void;
@@ -70,13 +70,13 @@ export const Hero: React.FC<HeroProps> = () => {
           </div>
         </div>
 
-        {/* 7 Days Free Highlight (Very Prominent) */}
+        {/* 24 Hours Free Highlight (Very Prominent) */}
         <div className="inline-block p-[2px] rounded-3xl bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 animate-pulse shadow-[0_0_40px_rgba(245,158,11,0.3)]">
           <div className="bg-[#070B12] rounded-3xl px-8 py-5 flex items-center gap-4">
-            <Gift className="w-10 h-10 text-amber-400" />
+            <Gift className="w-10 h-10 text-amber-400 shrink-0" />
             <div className="text-left">
               <h2 className="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-300">
-                7 DIAS DE TESTE GRÁTIS
+                TESTE 24 HORAS GRÁTIS
               </h2>
               <p className="text-sm sm:text-base text-slate-300 font-medium">
                 Libere seu acesso sem custo para comprovar a assertividade!
@@ -85,20 +85,72 @@ export const Hero: React.FC<HeroProps> = () => {
           </div>
         </div>
 
-        {/* Action Button */}
-        <div className="pt-4 flex flex-col items-center justify-center max-w-xl mx-auto">
+        {/* Action Buttons Grid */}
+        <div className="pt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto w-full">
+          {/* CandleX-IA Access */}
+          <a
+            href={TARGET_AFFILIATE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative overflow-hidden group flex flex-col items-center justify-center gap-2 px-5 py-5 text-base sm:text-lg font-black text-slate-950 bg-gradient-to-br from-amber-400 to-amber-600 rounded-2xl shadow-[0_0_20px_rgba(245,158,11,0.4)] hover:shadow-[0_0_40px_rgba(245,158,11,0.6)] transform hover:-translate-y-1 hover:scale-105 active:scale-95 transition-all duration-300"
+          >
+            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out"></div>
+            <div className="relative z-10 flex items-center gap-2">
+              <Bot className="w-6 h-6 animate-bounce" style={{ animationDuration: '2s' }} />
+              <span>Acessar CandleX-IA</span>
+            </div>
+            <span className="relative z-10 text-xs font-bold bg-black/20 px-2.5 py-1 rounded text-amber-100 uppercase tracking-wide">
+              Teste 24 Horas Grátis
+            </span>
+          </a>
+
+          {/* Broker Button */}
+          <a
+            href={BROKER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative overflow-hidden group flex flex-col items-center justify-center gap-2 px-5 py-5 text-base sm:text-lg font-black text-white bg-gradient-to-br from-violet-600 to-fuchsia-600 rounded-2xl shadow-[0_0_20px_rgba(192,38,211,0.4)] hover:shadow-[0_0_40px_rgba(192,38,211,0.6)] transform hover:-translate-y-1 hover:scale-105 active:scale-95 transition-all duration-300"
+          >
+            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out"></div>
+            <div className="relative z-10 flex items-center gap-2">
+              <Sparkles className="w-6 h-6 animate-pulse" />
+              <span>Cadastro HIOVE</span>
+            </div>
+            <span className="relative z-10 text-xs font-bold bg-black/20 px-2.5 py-1 rounded text-fuchsia-100 uppercase tracking-wide">
+              Corretora Oficial
+            </span>
+          </a>
+
+          {/* Telegram Group Button */}
+          <a
+            href={TELEGRAM_GROUP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative overflow-hidden group flex flex-col items-center justify-center gap-2 px-5 py-5 text-base sm:text-lg font-bold text-white bg-gradient-to-br from-[#229ED9] to-[#1c84b5] rounded-2xl shadow-[0_0_20px_rgba(34,158,217,0.4)] hover:shadow-[0_0_40px_rgba(34,158,217,0.6)] transform hover:-translate-y-1 hover:scale-105 active:scale-95 transition-all duration-300"
+          >
+            <div className="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out"></div>
+            <div className="relative z-10 flex items-center gap-2">
+              <Send className="w-6 h-6 group-hover:animate-ping" style={{ animationDuration: '3s' }} />
+              <span>Grupo Telegram</span>
+            </div>
+            <span className="relative z-10 text-xs text-[#bce2f5] uppercase tracking-wide bg-black/20 px-2.5 py-1 rounded">
+              Sinais VIP
+            </span>
+          </a>
+
+          {/* WhatsApp Community Button */}
           <a
             href={WHATSAPP_COMMUNITY_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full sm:w-auto relative overflow-hidden group flex flex-col sm:flex-row items-center justify-center gap-3 px-8 sm:px-12 py-5 text-lg sm:text-xl font-bold text-white bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl shadow-[0_0_30px_rgba(34,197,94,0.4)] hover:shadow-[0_0_50px_rgba(34,197,94,0.6)] transform hover:-translate-y-1 hover:scale-105 active:scale-95 transition-all duration-300"
+            className="relative overflow-hidden group flex flex-col items-center justify-center gap-2 px-5 py-5 text-base sm:text-lg font-bold text-white bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl shadow-[0_0_20px_rgba(34,197,94,0.4)] hover:shadow-[0_0_40px_rgba(34,197,94,0.6)] transform hover:-translate-y-1 hover:scale-105 active:scale-95 transition-all duration-300"
           >
             <div className="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out"></div>
             <div className="relative z-10 flex items-center gap-2">
-              <MessageSquare className="w-6 h-6 sm:w-7 sm:h-7 animate-pulse" />
-              <span>Entrar na Comunidade WhatsApp</span>
+              <MessageSquare className="w-6 h-6 animate-pulse" />
+              <span>Comunidade WhatsApp</span>
             </div>
-            <span className="relative z-10 text-xs text-green-100 uppercase tracking-wide bg-black/20 px-3 py-1 rounded-full">
+            <span className="relative z-10 text-xs text-green-100 uppercase tracking-wide bg-black/20 px-2.5 py-1 rounded">
               Grupo Oficial VIP
             </span>
           </a>

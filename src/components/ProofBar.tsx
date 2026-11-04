@@ -22,7 +22,7 @@ export const ProofBar: React.FC = () => {
       icon: Award,
     },
     {
-      value: '7 Dias Grátis',
+      value: '24 Horas Grátis',
       label: 'Teste de Qualidade',
       subtext: 'Acesso 100% grátis na Hiove',
       icon: ShieldCheck,

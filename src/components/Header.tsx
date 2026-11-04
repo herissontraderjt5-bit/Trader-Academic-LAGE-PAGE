@@ -1,6 +1,6 @@
 import React from 'react';
-import { TARGET_AFFILIATE_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL, WHATSAPP_URL, WHATSAPP_DISPLAY } from '../types';
-import { ExternalLink, Send, MessageSquare, MessageCircle, Bot } from 'lucide-react';
+import { TARGET_AFFILIATE_URL, BROKER_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL, WHATSAPP_URL, WHATSAPP_DISPLAY } from '../types';
+import { ExternalLink, Send, MessageSquare, MessageCircle, Bot, Sparkles } from 'lucide-react';
 
 interface HeaderProps {
   onOpenLeadModal?: () => void;
@@ -28,6 +28,19 @@ export const Header: React.FC<HeaderProps> = () => {
 
           {/* High-Converting Landing Page Actions (No distracting menu links) */}
           <div className="flex items-center gap-2 sm:gap-3">
+            {/* Broker Link */}
+            <a
+              href={BROKER_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-fuchsia-400 bg-fuchsia-500/10 hover:bg-fuchsia-500/20 border border-fuchsia-500/30 rounded-lg transition-all"
+              title="Cadastro Corretora HIOVE"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">Corretora HIOVE</span>
+              <span className="lg:hidden hidden sm:inline">HIOVE</span>
+            </a>
+
             {/* Telegram VIP Link */}
             <a
               href={TELEGRAM_GROUP_URL}

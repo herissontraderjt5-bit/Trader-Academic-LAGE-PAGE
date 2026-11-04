@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { TARGET_AFFILIATE_URL, WHATSAPP_COMMUNITY_URL } from '../types';
-import { ShieldCheck, ArrowRight, Zap, CheckCircle2, Lock, Bot, MessageSquare } from 'lucide-react';
+import { TARGET_AFFILIATE_URL, BROKER_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL } from '../types';
+import { ShieldCheck, ArrowRight, Zap, CheckCircle2, Lock, Bot, MessageSquare, Send, Sparkles } from 'lucide-react';
 
 export const FinalCta: React.FC = () => {
   const [timeLeft, setTimeLeft] = useState({ hours: 14, minutes: 28, seconds: 45 });
@@ -37,17 +37,17 @@ export const FinalCta: React.FC = () => {
 
         {/* Powerful Headline */}
         <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight font-display max-w-3xl mx-auto leading-tight">
-          Comprove a qualidade da ferramenta por <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-300 to-yellow-300">7 Dias de Teste Grátis</span> na Hiove.
+          Comprove a qualidade da ferramenta por <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-300 to-yellow-300">24 Horas de Teste Grátis</span> na Hiove.
         </h2>
 
         <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
-          Sem mensalidade nos primeiros 7 dias. Opere com o Robô <strong className="text-amber-400 font-mono">CandleX-IA</strong>, pegue as confluências em tempo real, comprove a assertividade de 85% a 92% e saque seus lucros via PIX.
+          Sem custos durante o teste de 24 horas. Opere com o Robô <strong className="text-amber-400 font-mono">CandleX-IA</strong>, pegue as confluências em tempo real, comprove a assertividade de 85% a 92% e saque seus lucros via PIX.
         </p>
 
         {/* Realistic Timer Container */}
         <div className="inline-flex items-center gap-3 p-3 px-6 rounded-xl bg-slate-900/90 border border-amber-500/30 shadow-lg text-center">
           <span className="text-xs text-slate-300 uppercase font-semibold font-mono">
-            Vagas com 7 dias de teste grátis encerram em:
+            Vagas com teste grátis de 24 horas encerram em:
           </span>
           <div className="flex items-center gap-1.5 font-mono text-amber-400 font-bold text-sm">
             <span className="bg-slate-950 px-2 py-1 rounded border border-slate-800">
@@ -72,7 +72,7 @@ export const FinalCta: React.FC = () => {
             rel="noopener noreferrer"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-5 text-base sm:text-lg font-black text-slate-950 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 hover:from-amber-300 hover:to-amber-200 rounded-2xl shadow-2xl shadow-amber-500/30 hover:shadow-amber-500/50 transform hover:-translate-y-1 active:translate-y-0 transition-all text-center whitespace-nowrap"
           >
-            <span>Quero Meus 7 Dias de Teste Grátis no CandleX-IA</span>
+            <span>Quero Meu Teste Grátis de 24 Horas no CandleX-IA</span>
             <ArrowRight className="w-5 h-5 text-slate-950" />
           </a>
 
@@ -84,6 +84,29 @@ export const FinalCta: React.FC = () => {
           >
             <MessageSquare className="w-5 h-5 text-emerald-100" />
             <span>Entrar na Comunidade WhatsApp</span>
+          </a>
+        </div>
+
+        {/* Broker and Telegram Quick Buttons */}
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <a
+            href={BROKER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/40 text-violet-300 hover:text-white font-bold text-xs sm:text-sm transition-all shadow-md"
+          >
+            <Sparkles className="w-4 h-4 text-violet-400" />
+            <span>Criar Conta na Corretora HIOVE</span>
+          </a>
+
+          <a
+            href={TELEGRAM_GROUP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#229ED9]/20 hover:bg-[#229ED9]/30 border border-[#229ED9]/40 text-[#bce2f5] hover:text-white font-bold text-xs sm:text-sm transition-all shadow-md"
+          >
+            <Send className="w-4 h-4 text-[#229ED9]" />
+            <span>Entrar no Grupo Telegram VIP</span>
           </a>
         </div>
 
