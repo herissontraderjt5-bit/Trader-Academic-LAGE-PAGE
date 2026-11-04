@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { TARGET_AFFILIATE_URL, BROKER_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL, LeadFormData } from '../types';
-import { Gift, MessageSquare, Bot, Sparkles, Send } from 'lucide-react';
+import { BROKER_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL, LeadFormData } from '../types';
+import { Gift, MessageSquare, Sparkles, Send } from 'lucide-react';
 
 interface HeroProps {
   onLeadCaptured?: (data: LeadFormData) => void;
@@ -86,24 +86,7 @@ export const Hero: React.FC<HeroProps> = () => {
         </div>
 
         {/* Action Buttons Grid */}
-        <div className="pt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto w-full">
-          {/* CandleX-IA Access */}
-          <a
-            href={TARGET_AFFILIATE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="relative overflow-hidden group flex flex-col items-center justify-center gap-2 px-5 py-5 text-base sm:text-lg font-black text-slate-950 bg-gradient-to-br from-amber-400 to-amber-600 rounded-2xl shadow-[0_0_20px_rgba(245,158,11,0.4)] hover:shadow-[0_0_40px_rgba(245,158,11,0.6)] transform hover:-translate-y-1 hover:scale-105 active:scale-95 transition-all duration-300"
-          >
-            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out"></div>
-            <div className="relative z-10 flex items-center gap-2">
-              <Bot className="w-6 h-6 animate-bounce" style={{ animationDuration: '2s' }} />
-              <span>Acessar CandleX-IA</span>
-            </div>
-            <span className="relative z-10 text-xs font-bold bg-black/20 px-2.5 py-1 rounded text-amber-100 uppercase tracking-wide">
-              Teste 24 Horas Grátis
-            </span>
-          </a>
-
+        <div className="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 max-w-4xl mx-auto w-full">
           {/* Broker Button */}
           <a
             href={BROKER_URL}

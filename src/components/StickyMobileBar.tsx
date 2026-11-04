@@ -1,6 +1,6 @@
 import React from 'react';
-import { TARGET_AFFILIATE_URL, BROKER_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL } from '../types';
-import { ArrowRight, MessageSquare, Bot, Sparkles, Send } from 'lucide-react';
+import { BROKER_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL } from '../types';
+import { MessageSquare, Bot, Sparkles, Send } from 'lucide-react';
 
 interface StickyMobileBarProps {
   onOpenModal?: () => void;
@@ -24,11 +24,12 @@ export const StickyMobileBar: React.FC<StickyMobileBarProps> = ({ onOpenModal })
           href={BROKER_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="p-2 rounded-lg bg-violet-600/20 border border-violet-500/40 text-violet-300"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-bold text-xs shadow-md"
           aria-label="Cadastro Corretora HIOVE"
           title="Cadastro Corretora HIOVE"
         >
           <Sparkles className="w-3.5 h-3.5" />
+          <span>HIOVE</span>
         </a>
 
         <a
@@ -51,16 +52,6 @@ export const StickyMobileBar: React.FC<StickyMobileBarProps> = ({ onOpenModal })
           title="Entrar na Comunidade WhatsApp"
         >
           <MessageSquare className="w-3.5 h-3.5" />
-        </a>
-
-        <a
-          href={TARGET_AFFILIATE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3 py-2 bg-amber-400 text-slate-950 font-bold text-xs rounded-lg shadow-md active:scale-95 transition-all whitespace-nowrap"
-        >
-          <span>Acessar</span>
-          <ArrowRight className="w-3.5 h-3.5" />
         </a>
       </div>
     </div>
