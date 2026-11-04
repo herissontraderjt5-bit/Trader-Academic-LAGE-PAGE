@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BROKER_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL, LeadFormData } from '../types';
+import { BROKER_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL, WHATSAPP_TRIAL_URL, LeadFormData } from '../types';
 import { Gift, MessageSquare, Sparkles, Send } from 'lucide-react';
 
 interface HeroProps {
@@ -70,10 +70,15 @@ export const Hero: React.FC<HeroProps> = () => {
           </div>
         </div>
 
-        {/* 24 Hours Free Highlight (Very Prominent) */}
-        <div className="inline-block p-[2px] rounded-3xl bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 animate-pulse shadow-[0_0_40px_rgba(245,158,11,0.3)]">
-          <div className="bg-[#070B12] rounded-3xl px-8 py-5 flex items-center gap-4">
-            <Gift className="w-10 h-10 text-amber-400 shrink-0" />
+        {/* 24 Hours Free Button (Direct WhatsApp Trial Link) */}
+        <a
+          href={WHATSAPP_TRIAL_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block p-[2px] rounded-3xl bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 animate-pulse shadow-[0_0_40px_rgba(245,158,11,0.3)] hover:shadow-[0_0_50px_rgba(245,158,11,0.6)] transform hover:scale-105 active:scale-95 transition-all duration-300 group cursor-pointer"
+        >
+          <div className="bg-[#070B12] group-hover:bg-[#0d1424] rounded-3xl px-8 py-5 flex items-center gap-4 transition-colors">
+            <Gift className="w-10 h-10 text-amber-400 shrink-0 group-hover:rotate-12 transition-transform" />
             <div className="text-left">
               <h2 className="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-300">
                 TESTE 24 HORAS GRÁTIS
@@ -83,7 +88,7 @@ export const Hero: React.FC<HeroProps> = () => {
               </p>
             </div>
           </div>
-        </div>
+        </a>
 
         {/* Action Buttons Grid */}
         <div className="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 max-w-4xl mx-auto w-full">

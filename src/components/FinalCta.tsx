@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { TARGET_AFFILIATE_URL, BROKER_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL } from '../types';
+import { TARGET_AFFILIATE_URL, BROKER_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL, WHATSAPP_TRIAL_URL } from '../types';
 import { ShieldCheck, ArrowRight, Zap, CheckCircle2, Lock, Bot, MessageSquare, Send, Sparkles } from 'lucide-react';
 
 export const FinalCta: React.FC = () => {
@@ -67,7 +67,7 @@ export const FinalCta: React.FC = () => {
         {/* Primary and WhatsApp CTA Buttons */}
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
           <a
-            href={TARGET_AFFILIATE_URL}
+            href={WHATSAPP_TRIAL_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-5 text-base sm:text-lg font-black text-slate-950 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 hover:from-amber-300 hover:to-amber-200 rounded-2xl shadow-2xl shadow-amber-500/30 hover:shadow-amber-500/50 transform hover:-translate-y-1 active:translate-y-0 transition-all text-center whitespace-nowrap"
