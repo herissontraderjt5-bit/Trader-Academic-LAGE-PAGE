@@ -30,7 +30,7 @@ export interface SiteConfig {
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
   brandName: 'TRADER CONSISTENTE',
   brandSubtitle: 'Operações Profissionais · Análise Técnica & Inteligência de Mercado',
-  photoUrl: '/favicon.png',
+  photoUrl: '/profile.jpg',
   photoBorderColor: '#f59e0b',
   bgColor: '#070B12',
   accentColor: '#f59e0b',
@@ -97,6 +97,7 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
         return {
           ...DEFAULT_SITE_CONFIG,
           ...parsed,
+          photoUrl: parsed.photoUrl === '/favicon.png' ? '/profile.jpg' : (parsed.photoUrl || '/profile.jpg'),
           buttons: Array.isArray(parsed.buttons) && parsed.buttons.length > 0
             ? parsed.buttons
             : DEFAULT_SITE_CONFIG.buttons,
@@ -108,6 +109,7 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
         return {
           ...DEFAULT_SITE_CONFIG,
           ...parsed,
+          photoUrl: parsed.photoUrl === '/favicon.png' ? '/profile.jpg' : (parsed.photoUrl || '/profile.jpg'),
           adminPin: '124324',
           buttons: Array.isArray(parsed.buttons) && parsed.buttons.length > 0
             ? parsed.buttons
@@ -153,6 +155,13 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
   useEffect(() => {
     document.title = `${config.brandName} | Mercado Financeiro & Consistência`;
   }, [config.brandName]);
+
+  useEffect(() => {
+    const iconLink = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
+    if (iconLink && config.photoUrl) {
+      iconLink.href = config.photoUrl;
+    }
+  }, [config.photoUrl]);
 
   const updateConfig = (partial: Partial<SiteConfig>) => {
     setConfig((prev) => ({ ...prev, ...partial }));

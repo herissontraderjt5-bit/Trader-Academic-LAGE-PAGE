@@ -306,7 +306,7 @@ export const AdminModal: React.FC = () => {
                         </button>
                         <button
                           type="button"
-                          onClick={() => updateConfig({ photoUrl: '/favicon.png' })}
+                          onClick={() => updateConfig({ photoUrl: '/profile.jpg' })}
                           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
