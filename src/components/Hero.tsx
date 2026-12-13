@@ -84,13 +84,12 @@ export const Hero: React.FC<HeroProps> = () => {
         {/* Dynamic Action Buttons Grid */}
         {visibleButtons.length > 0 && (
           <div
-            className={`pt-2 grid grid-cols-1 ${
-              visibleButtons.length === 1
+            className={`pt-2 grid grid-cols-1 ${visibleButtons.length === 1
                 ? 'max-w-md'
                 : visibleButtons.length === 2
-                ? 'sm:grid-cols-2 max-w-2xl'
-                : 'sm:grid-cols-3 max-w-4xl'
-            } gap-4 sm:gap-6 mx-auto w-full`}
+                  ? 'sm:grid-cols-2 max-w-2xl'
+                  : 'sm:grid-cols-3 max-w-4xl'
+              } gap-4 sm:gap-6 mx-auto w-full`}
           >
             {visibleButtons.map((btn) => (
               <a

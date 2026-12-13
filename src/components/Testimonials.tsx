@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Testimonial, TARGET_AFFILIATE_URL } from '../types';
-import { Star, ShieldCheck, ArrowRight, CheckCircle2, Bot } from 'lucide-react';
+import { Testimonial } from '../types';
+import { Star, ShieldCheck, CheckCircle2, Bot } from 'lucide-react';
 
 export const Testimonials: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<string>('todos');
@@ -109,19 +109,19 @@ export const Testimonials: React.FC = () => {
     : testimonials.filter((t) => t.market.toLowerCase().includes(activeFilter.toLowerCase()));
 
   return (
-    <section id="depoimentos" className="py-16 md:py-24 bg-[#070B12]">
+    <section id="depoimentos" className="py-14 md:py-20 bg-transparent">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="max-w-3xl mx-auto text-center mb-10">
           <p className="text-xs uppercase tracking-widest text-emerald-400 font-semibold mb-3">
-            Resultados Comprovados em Opções Binárias
+            Formação de Alunos · Resultados Comprovados
           </p>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight font-display">
-            Quem opera Opções Binárias com o CandleX-IA relata isso:
+            Formação de Alunos que Alcançaram a Consistência
           </h2>
           <p className="mt-4 text-base text-slate-400 leading-relaxed">
-            Depoimentos com nome, cidade e métricas reais de alunos que alcançaram a consistência e saques semanais.
+            Depoimentos reais de alunos formados com método, disciplina e saques semanais consistentes.
           </p>
         </div>
 
@@ -238,28 +238,6 @@ export const Testimonials: React.FC = () => {
             </div>
           ))}
         </div>
-
-        {/* Mid-Page Call to Action */}
-        <div className="mt-14 p-8 rounded-2xl bg-gradient-to-r from-amber-950/40 via-slate-900 to-amber-950/40 border border-amber-500/30 text-center space-y-4">
-          <h3 className="text-xl sm:text-2xl font-bold text-white font-display">
-            Quer transformar seu histórico de Opções Binárias com o CandleX-IA?
-          </h3>
-          <p className="text-sm text-slate-300 max-w-xl mx-auto">
-            Junte-se a mais de 3.480 alunos formados. Acesse o robô de inteligência artificial e conquiste seu Certificado Oficial de Conclusão.
-          </p>
-          <div className="pt-2">
-            <a
-              href={TARGET_AFFILIATE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-8 py-3.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm rounded-xl shadow-lg shadow-amber-500/20 transition-all"
-            >
-              <span>Quero Acessar o CandleX-IA Agora</span>
-              <ArrowRight className="w-4 h-4" />
-            </a>
-          </div>
-        </div>
-
       </div>
     </section>
   );
