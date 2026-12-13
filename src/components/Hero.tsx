@@ -10,7 +10,6 @@ import {
   TrendingUp,
   Award,
   ShieldCheck,
-  Camera,
 } from 'lucide-react';
 
 interface HeroProps {
@@ -40,7 +39,7 @@ const renderButtonIcon = (icon: ButtonIconType) => {
 };
 
 export const Hero: React.FC<HeroProps> = () => {
-  const { config, openAdmin } = useSiteConfig();
+  const { config } = useSiteConfig();
   const visibleButtons = config.buttons.filter((b) => b.enabled);
 
   return (
@@ -63,7 +62,7 @@ export const Hero: React.FC<HeroProps> = () => {
           </p>
         </div>
 
-        {/* Center Photo in the Middle with Quick ADM Edit Trigger */}
+        {/* Center Photo in the Middle */}
         <div className="flex flex-col items-center justify-center">
           <div className="relative group">
             <div
@@ -79,15 +78,6 @@ export const Hero: React.FC<HeroProps> = () => {
                 className="w-full h-full object-cover"
               />
             </div>
-
-            <button
-              type="button"
-              onClick={openAdmin}
-              title="Alterar Foto (Configuração ADM)"
-              className="absolute bottom-1 right-1 p-2.5 rounded-full bg-slate-950/90 hover:bg-amber-400 text-amber-400 hover:text-slate-950 border border-amber-400/50 shadow-lg transition-all cursor-pointer"
-            >
-              <Camera className="w-4 h-4" />
-            </button>
           </div>
         </div>
 

@@ -1,14 +1,14 @@
 import React from 'react';
 import { BROKER_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL } from '../types';
 import { useSiteConfig } from '../context/AdminConfigContext';
-import { Send, MessageSquare, Sparkles, Settings } from 'lucide-react';
+import { Send, MessageSquare, Sparkles } from 'lucide-react';
 
 interface HeaderProps {
   onOpenLeadModal?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = () => {
-  const { config, openAdmin } = useSiteConfig();
+  const { config } = useSiteConfig();
 
   const brokerBtn = config.buttons.find((b) => b.id === 'btn-broker') || config.buttons[0];
   const telegramBtn = config.buttons.find((b) => b.id === 'btn-telegram') || config.buttons[1];
@@ -77,17 +77,6 @@ export const Header: React.FC<HeaderProps> = () => {
               <span className="hidden sm:inline">{whatsappBtn?.label || 'Comunidade WhatsApp'}</span>
               <span className="sm:hidden">WhatsApp</span>
             </a>
-
-            {/* ADM Config Button */}
-            <button
-              type="button"
-              onClick={openAdmin}
-              className="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-bold text-amber-300 bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-400/50 rounded-lg transition-all cursor-pointer"
-              title="Configuração ADM"
-            >
-              <Settings className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">ADM</span>
-            </button>
           </div>
         </div>
       </div>

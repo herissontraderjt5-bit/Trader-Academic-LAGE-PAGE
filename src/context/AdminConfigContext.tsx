@@ -35,7 +35,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   bgColor: '#070B12',
   accentColor: '#f59e0b',
   showB3Ticker: true,
-  adminPin: '1234',
+  adminPin: '124324',
   buttons: [
     {
       id: 'btn-broker',
@@ -73,7 +73,8 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   ],
 };
 
-const STORAGE_KEY = 'trader_consistente_adm_config_v1';
+const STORAGE_KEY = 'trader_consistente_adm_config_v2';
+const LEGACY_STORAGE_KEY = 'trader_consistente_adm_config_v1';
 
 interface AdminConfigContextValue {
   config: SiteConfig;
@@ -101,13 +102,52 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
             : DEFAULT_SITE_CONFIG.buttons,
         };
       }
+      const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (legacy) {
+        const parsed = JSON.parse(legacy);
+        return {
+          ...DEFAULT_SITE_CONFIG,
+          ...parsed,
+          adminPin: '124324',
+          buttons: Array.isArray(parsed.buttons) && parsed.buttons.length > 0
+            ? parsed.buttons
+            : DEFAULT_SITE_CONFIG.buttons,
+        };
+      }
     } catch {
       // ignore storage errors
     }
     return DEFAULT_SITE_CONFIG;
   });
 
-  const [isAdminOpen, setIsAdminOpen] = useState(false);
+  const [isAdminOpen, setIsAdminOpen] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('adm') === '1' || window.location.hash === '#adm';
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.altKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        setIsAdminOpen((prev) => !prev);
+      }
+    };
+    const handleHashChange = () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('adm') === '1' || window.location.hash === '#adm') {
+        setIsAdminOpen(true);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('hashchange', handleHashChange);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('hashchange', handleHashChange);
+    };
+  }, []);
 
   useEffect(() => {
     try {

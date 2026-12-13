@@ -1,10 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { TARGET_AFFILIATE_URL, BROKER_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL, WHATSAPP_URL, WHATSAPP_DISPLAY } from '../types';
 import { useSiteConfig } from '../context/AdminConfigContext';
-import { Shield, ExternalLink, Send, Phone, Bot, MessageSquare, Sparkles, Settings } from 'lucide-react';
+import { Shield, ExternalLink, Send, Phone, Bot, MessageSquare, Sparkles } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   const { config, openAdmin } = useSiteConfig();
+  const [secretClicks, setSecretClicks] = useState(0);
+
+  const handleSecretClick = () => {
+    const next = secretClicks + 1;
+    if (next >= 5) {
+      setSecretClicks(0);
+      openAdmin();
+    } else {
+      setSecretClicks(next);
+    }
+  };
 
   return (
     <footer className="bg-[#05080E] border-t border-slate-800/80 pt-12 pb-20 sm:pb-12 text-xs text-slate-400 relative z-10">
@@ -144,18 +155,10 @@ export const Footer: React.FC = () => {
             As operações em contratos de Opções Binárias e instrumentos de tempo de expiração fixo envolvem risco de perda de capital. Opere apenas quantias adequadas ao seu perfil de gerenciamento de risco. O Robô CandleX-IA é uma ferramenta de automação e auxílio técnico baseada em algoritmos preditivos de Price Action, não constituindo garantia absoluta de lucros. Os resultados passados não garantem lucros futuros.
           </p>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 text-[11px] text-slate-400 font-mono">
-            <span>© {new Date().getFullYear()} {config.brandName}. Todos os direitos reservados.</span>
-            <div className="flex items-center gap-3">
-              <span>WhatsApp Oficial: {WHATSAPP_DISPLAY}</span>
-              <button
-                type="button"
-                onClick={openAdmin}
-                className="inline-flex items-center gap-1 text-amber-400 hover:text-amber-300 font-semibold cursor-pointer"
-              >
-                <Settings className="w-3 h-3" />
-                <span>ADM</span>
-              </button>
-            </div>
+            <span onClick={handleSecretClick} className="select-none">
+              © {new Date().getFullYear()} {config.brandName}. Todos os direitos reservados.
+            </span>
+            <span>WhatsApp Oficial: {WHATSAPP_DISPLAY}</span>
           </div>
         </div>
 

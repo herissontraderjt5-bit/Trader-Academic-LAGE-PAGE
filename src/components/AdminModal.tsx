@@ -186,7 +186,7 @@ export const AdminModal: React.FC = () => {
             <div className="space-y-1">
               <h4 className="text-lg font-bold text-white">Acesso Administrativo</h4>
               <p className="text-xs text-slate-400">
-                Digite a senha ADM para editar a página (padrão inicial: <span className="font-mono text-amber-400">1234</span>)
+                Digite a senha ADM para editar a página
               </p>
             </div>
             <div className="w-full max-w-xs space-y-3">

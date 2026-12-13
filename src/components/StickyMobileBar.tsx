@@ -1,14 +1,14 @@
 import React from 'react';
 import { BROKER_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL } from '../types';
 import { useSiteConfig } from '../context/AdminConfigContext';
-import { MessageSquare, TrendingUp, Sparkles, Send, Settings } from 'lucide-react';
+import { MessageSquare, TrendingUp, Sparkles, Send } from 'lucide-react';
 
 interface StickyMobileBarProps {
   onOpenModal?: () => void;
 }
 
 export const StickyMobileBar: React.FC<StickyMobileBarProps> = () => {
-  const { config, openAdmin } = useSiteConfig();
+  const { config } = useSiteConfig();
 
   const brokerBtn = config.buttons.find((b) => b.id === 'btn-broker') || config.buttons[0];
   const telegramBtn = config.buttons.find((b) => b.id === 'btn-telegram') || config.buttons[1];
@@ -60,16 +60,6 @@ export const StickyMobileBar: React.FC<StickyMobileBarProps> = () => {
         >
           <MessageSquare className="w-3.5 h-3.5" />
         </a>
-
-        <button
-          type="button"
-          onClick={openAdmin}
-          className="p-2 rounded-lg bg-slate-800 border border-slate-700 text-amber-300"
-          aria-label="Configuração ADM"
-          title="Configuração ADM"
-        >
-          <Settings className="w-3.5 h-3.5" />
-        </button>
       </div>
     </div>
   );
