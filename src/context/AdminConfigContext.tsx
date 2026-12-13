@@ -120,13 +120,7 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return DEFAULT_SITE_CONFIG;
   });
 
-  const [isAdminOpen, setIsAdminOpen] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      return params.get('adm') === '1' || window.location.hash === '#adm';
-    }
-    return false;
-  });
+  const [isAdminOpen, setIsAdminOpen] = useState(false);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -136,8 +130,7 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
       }
     };
     const handleHashChange = () => {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('adm') === '1' || window.location.hash === '#adm') {
+      if (window.location.hash === '#adm') {
         setIsAdminOpen(true);
       }
     };
