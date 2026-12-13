@@ -34,7 +34,7 @@ const ICON_OPTIONS: { value: ButtonIconType; label: string }[] = [
 ];
 
 export const AdminModal: React.FC = () => {
-  const { config, updateConfig, setFullConfig, saveNow, storageError, resetConfig, isAdminOpen, closeAdmin } = useSiteConfig();
+  const { config, updateConfig, setFullConfig, saveNow, isSaving, storageError, resetConfig, isAdminOpen, closeAdmin } = useSiteConfig();
 
   const [unlocked, setUnlocked] = useState(false);
   const [pinInput, setPinInput] = useState('');
@@ -144,11 +144,11 @@ export const AdminModal: React.FC = () => {
     }
   };
 
-  const triggerSaved = () => {
-    const ok = saveNow();
+  const triggerSaved = async () => {
+    const ok = await saveNow();
     if (ok) {
       setSavedNotice(true);
-      setTimeout(() => setSavedNotice(false), 2500);
+      setTimeout(() => setSavedNotice(false), 3000);
     }
   };
 
@@ -621,10 +621,12 @@ export const AdminModal: React.FC = () => {
               <div className="text-xs font-semibold flex items-center gap-1.5">
                 {storageError ? (
                   <span className="text-rose-400">{storageError}</span>
+                ) : isSaving ? (
+                  <span className="text-amber-300">Salvando no Supabase...</span>
                 ) : savedNotice ? (
                   <span className="text-emerald-400 flex items-center gap-1.5">
                     <Check className="w-4 h-4" />
-                    <span>Alterações salvas com sucesso!</span>
+                    <span>Salvo no Supabase para todos os dispositivos!</span>
                   </span>
                 ) : null}
               </div>
@@ -632,9 +634,10 @@ export const AdminModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={triggerSaved}
-                  className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all"
+                  disabled={isSaving}
+                  className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-slate-950 font-bold text-xs transition-all"
                 >
-                  Salvar
+                  {isSaving ? 'Salvando...' : 'Salvar'}
                 </button>
                 <button
                   type="button"

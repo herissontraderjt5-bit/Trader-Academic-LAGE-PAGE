@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { BROKER_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL } from '../types';
+import { supabase } from '../lib/supabase';
 
 export type ButtonIconType = 'sparkles' | 'send' | 'message' | 'phone' | 'external' | 'trending' | 'award' | 'shield';
 
@@ -75,12 +76,14 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
 
 const STORAGE_KEY = 'trader_consistente_adm_config_v2';
 const LEGACY_STORAGE_KEY = 'trader_consistente_adm_config_v1';
+const SUPABASE_ROW_ID = 'main';
 
 interface AdminConfigContextValue {
   config: SiteConfig;
   updateConfig: (partial: Partial<SiteConfig>) => void;
   setFullConfig: (next: SiteConfig) => void;
-  saveNow: () => boolean;
+  saveNow: () => Promise<boolean>;
+  isSaving: boolean;
   storageError: string | null;
   resetConfig: () => void;
   isAdminOpen: boolean;
@@ -90,31 +93,28 @@ interface AdminConfigContextValue {
 
 const AdminConfigContext = createContext<AdminConfigContextValue | null>(null);
 
+const mergeWithDefault = (parsed: Partial<SiteConfig>): SiteConfig => ({
+  ...DEFAULT_SITE_CONFIG,
+  ...parsed,
+  buttons: Array.isArray(parsed.buttons) ? parsed.buttons : DEFAULT_SITE_CONFIG.buttons,
+});
+
 export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [storageError, setStorageError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const [config, setConfig] = useState<SiteConfig>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved);
-        return {
-          ...DEFAULT_SITE_CONFIG,
-          ...parsed,
-          buttons: Array.isArray(parsed.buttons)
-            ? parsed.buttons
-            : DEFAULT_SITE_CONFIG.buttons,
-        };
+        return mergeWithDefault(JSON.parse(saved));
       }
       const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
       if (legacy) {
-        const parsed = JSON.parse(legacy);
         return {
-          ...DEFAULT_SITE_CONFIG,
-          ...parsed,
+          ...mergeWithDefault(JSON.parse(legacy)),
           adminPin: '124324',
-          buttons: Array.isArray(parsed.buttons)
-            ? parsed.buttons
-            : DEFAULT_SITE_CONFIG.buttons,
         };
       }
     } catch {
@@ -125,16 +125,69 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const [isAdminOpen, setIsAdminOpen] = useState(false);
 
-  const persistConfig = (next: SiteConfig): boolean => {
+  const persistLocal = (next: SiteConfig) => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      setStorageError(null);
-      return true;
     } catch {
-      setStorageError('Limite de armazenamento atingido (tente uma foto menor ou use URL).');
-      return false;
+      // ignore local quota error if Supabase works
     }
   };
+
+  const persistSupabase = async (next: SiteConfig): Promise<boolean> => {
+    setIsSaving(true);
+    try {
+      const { error } = await supabase.from('site_config').upsert(
+        {
+          id: SUPABASE_ROW_ID,
+          config: next,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'id' }
+      );
+      if (error) {
+        setStorageError(`Erro ao salvar no Supabase: ${error.message}`);
+        return false;
+      }
+      setStorageError(null);
+      return true;
+    } catch (err) {
+      setStorageError(err instanceof Error ? err.message : 'Erro de conexão com o Supabase.');
+      return false;
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // Load latest config from Supabase on mount
+  useEffect(() => {
+    let active = true;
+    const loadFromSupabase = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('site_config')
+          .select('config')
+          .eq('id', SUPABASE_ROW_ID)
+          .maybeSingle();
+
+        if (!active) return;
+
+        if (!error && data?.config) {
+          const merged = mergeWithDefault(data.config as Partial<SiteConfig>);
+          setConfig(merged);
+          persistLocal(merged);
+        } else if (!error && !data) {
+          // Seed Supabase with current config on first run
+          await persistSupabase(config);
+        }
+      } catch {
+        // Fallback silently to localStorage if offline
+      }
+    };
+    loadFromSupabase();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -157,11 +210,7 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, []);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-    } catch {
-      // ignore quota errors
-    }
+    persistLocal(config);
   }, [config]);
 
   useEffect(() => {
@@ -175,29 +224,39 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   }, [config.photoUrl]);
 
+  const scheduleSupabaseSave = (next: SiteConfig) => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      persistSupabase(next);
+    }, 500);
+  };
+
   const updateConfig = (partial: Partial<SiteConfig>) => {
     setConfig((prev) => {
       const next = { ...prev, ...partial };
-      persistConfig(next);
+      persistLocal(next);
+      scheduleSupabaseSave(next);
       return next;
     });
   };
 
   const setFullConfig = (next: SiteConfig) => {
     setConfig(next);
-    persistConfig(next);
+    persistLocal(next);
+    persistSupabase(next);
   };
 
-  const saveNow = () => persistConfig(config);
+  const saveNow = async (): Promise<boolean> => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    persistLocal(config);
+    return persistSupabase(config);
+  };
 
   const resetConfig = () => {
     setConfig(DEFAULT_SITE_CONFIG);
     setStorageError(null);
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // ignore
-    }
+    persistLocal(DEFAULT_SITE_CONFIG);
+    persistSupabase(DEFAULT_SITE_CONFIG);
   };
 
   return (
@@ -207,6 +266,7 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
         updateConfig,
         setFullConfig,
         saveNow,
+        isSaving,
         storageError,
         resetConfig,
         isAdminOpen,
