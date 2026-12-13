@@ -34,7 +34,7 @@ const ICON_OPTIONS: { value: ButtonIconType; label: string }[] = [
 ];
 
 export const AdminModal: React.FC = () => {
-  const { config, updateConfig, setFullConfig, resetConfig, isAdminOpen, closeAdmin } = useSiteConfig();
+  const { config, updateConfig, setFullConfig, saveNow, storageError, resetConfig, isAdminOpen, closeAdmin } = useSiteConfig();
 
   const [unlocked, setUnlocked] = useState(false);
   const [pinInput, setPinInput] = useState('');
@@ -66,8 +66,8 @@ export const AdminModal: React.FC = () => {
     reader.onload = (ev) => {
       const img = new Image();
       img.onload = () => {
-        // Resize to max 512x512 to keep localStorage lightweight and fast
-        const maxSize = 512;
+        // Resize to max 320x320 to keep localStorage lightweight and fast
+        const maxSize = 320;
         let width = img.width;
         let height = img.height;
         if (width > height && width > maxSize) {
@@ -83,7 +83,7 @@ export const AdminModal: React.FC = () => {
         const ctx = canvas.getContext('2d');
         if (ctx) {
           ctx.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
           updateConfig({ photoUrl: dataUrl });
         }
       };
@@ -145,8 +145,11 @@ export const AdminModal: React.FC = () => {
   };
 
   const triggerSaved = () => {
-    setSavedNotice(true);
-    setTimeout(() => setSavedNotice(false), 2000);
+    const ok = saveNow();
+    if (ok) {
+      setSavedNotice(true);
+      setTimeout(() => setSavedNotice(false), 2500);
+    }
   };
 
   return (
@@ -614,14 +617,16 @@ export const AdminModal: React.FC = () => {
             </div>
 
             {/* Footer Actions */}
-            <div className="flex items-center justify-between px-5 py-3.5 border-t border-slate-800 bg-slate-950/80">
-              <div className="text-xs text-emerald-400 font-semibold flex items-center gap-1.5">
-                {savedNotice && (
-                  <>
+            <div className="flex items-center justify-between px-5 py-3.5 border-t border-slate-800 bg-slate-950/80 gap-2">
+              <div className="text-xs font-semibold flex items-center gap-1.5">
+                {storageError ? (
+                  <span className="text-rose-400">{storageError}</span>
+                ) : savedNotice ? (
+                  <span className="text-emerald-400 flex items-center gap-1.5">
                     <Check className="w-4 h-4" />
-                    <span>Alterações salvas automaticamente!</span>
-                  </>
-                )}
+                    <span>Alterações salvas com sucesso!</span>
+                  </span>
+                ) : null}
               </div>
               <div className="flex items-center gap-2">
                 <button

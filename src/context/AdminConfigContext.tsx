@@ -80,6 +80,8 @@ interface AdminConfigContextValue {
   config: SiteConfig;
   updateConfig: (partial: Partial<SiteConfig>) => void;
   setFullConfig: (next: SiteConfig) => void;
+  saveNow: () => boolean;
+  storageError: string | null;
   resetConfig: () => void;
   isAdminOpen: boolean;
   openAdmin: () => void;
@@ -89,6 +91,7 @@ interface AdminConfigContextValue {
 const AdminConfigContext = createContext<AdminConfigContextValue | null>(null);
 
 export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [storageError, setStorageError] = useState<string | null>(null);
   const [config, setConfig] = useState<SiteConfig>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -97,7 +100,7 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
         return {
           ...DEFAULT_SITE_CONFIG,
           ...parsed,
-          buttons: Array.isArray(parsed.buttons) && parsed.buttons.length > 0
+          buttons: Array.isArray(parsed.buttons)
             ? parsed.buttons
             : DEFAULT_SITE_CONFIG.buttons,
         };
@@ -109,7 +112,7 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
           ...DEFAULT_SITE_CONFIG,
           ...parsed,
           adminPin: '124324',
-          buttons: Array.isArray(parsed.buttons) && parsed.buttons.length > 0
+          buttons: Array.isArray(parsed.buttons)
             ? parsed.buttons
             : DEFAULT_SITE_CONFIG.buttons,
         };
@@ -121,6 +124,17 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
   });
 
   const [isAdminOpen, setIsAdminOpen] = useState(false);
+
+  const persistConfig = (next: SiteConfig): boolean => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      setStorageError(null);
+      return true;
+    } catch {
+      setStorageError('Limite de armazenamento atingido (tente uma foto menor ou use URL).');
+      return false;
+    }
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -162,15 +176,23 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, [config.photoUrl]);
 
   const updateConfig = (partial: Partial<SiteConfig>) => {
-    setConfig((prev) => ({ ...prev, ...partial }));
+    setConfig((prev) => {
+      const next = { ...prev, ...partial };
+      persistConfig(next);
+      return next;
+    });
   };
 
   const setFullConfig = (next: SiteConfig) => {
     setConfig(next);
+    persistConfig(next);
   };
+
+  const saveNow = () => persistConfig(config);
 
   const resetConfig = () => {
     setConfig(DEFAULT_SITE_CONFIG);
+    setStorageError(null);
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -184,6 +206,8 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
         config,
         updateConfig,
         setFullConfig,
+        saveNow,
+        storageError,
         resetConfig,
         isAdminOpen,
         openAdmin: () => setIsAdminOpen(true),
