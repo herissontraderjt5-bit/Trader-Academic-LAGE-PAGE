@@ -9,7 +9,6 @@ import { B3BackgroundTicker } from './components/B3BackgroundTicker';
 import { AdminModal } from './components/AdminModal';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
-import { Footer } from './components/Footer';
 import { AnimateIn } from './components/AnimateIn';
 
 function AppContent() {
@@ -32,9 +31,6 @@ function AppContent() {
           <Hero />
         </AnimateIn>
       </main>
-
-      {/* Quiet Footer with Secret ADM Trigger */}
-      <Footer />
 
       {/* Hidden ADM Configuration Modal */}
       <AdminModal />

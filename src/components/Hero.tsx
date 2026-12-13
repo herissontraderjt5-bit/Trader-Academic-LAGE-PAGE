@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { LeadFormData } from '../types';
 import { useSiteConfig, ButtonIconType } from '../context/AdminConfigContext';
 import {
@@ -39,8 +39,19 @@ const renderButtonIcon = (icon: ButtonIconType) => {
 };
 
 export const Hero: React.FC<HeroProps> = () => {
-  const { config } = useSiteConfig();
+  const { config, openAdmin } = useSiteConfig();
   const visibleButtons = config.buttons.filter((b) => b.enabled);
+  const [secretClicks, setSecretClicks] = useState(0);
+
+  const handlePhotoSecretTap = () => {
+    const next = secretClicks + 1;
+    if (next >= 5) {
+      setSecretClicks(0);
+      openAdmin();
+    } else {
+      setSecretClicks(next);
+    }
+  };
 
   return (
     <section className="relative min-h-[88vh] flex flex-col items-center justify-center pt-10 pb-16 md:pt-14 md:pb-24 overflow-hidden">
@@ -123,9 +134,9 @@ export const Hero: React.FC<HeroProps> = () => {
 
         {/* Center Photo in the Middle */}
         <div className="flex flex-col items-center justify-center">
-          <div className="relative group">
+          <div className="relative group" onClick={handlePhotoSecretTap}>
             <div
-              className="w-36 h-36 sm:w-44 sm:h-44 rounded-full overflow-hidden bg-slate-900 transition-transform duration-300 group-hover:scale-105"
+              className="w-36 h-36 sm:w-44 sm:h-44 rounded-full overflow-hidden bg-slate-900 transition-transform duration-300 group-hover:scale-105 select-none"
               style={{
                 border: `4px solid ${config.photoBorderColor}`,
                 boxShadow: `0 0 40px ${config.photoBorderColor}44`,
