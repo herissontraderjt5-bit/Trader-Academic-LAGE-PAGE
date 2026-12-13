@@ -9,7 +9,6 @@ import { B3BackgroundTicker } from './components/B3BackgroundTicker';
 import { AdminModal } from './components/AdminModal';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
-import { Testimonials } from './components/Testimonials';
 import { Footer } from './components/Footer';
 import { AnimateIn } from './components/AnimateIn';
 
@@ -27,14 +26,10 @@ function AppContent() {
       {/* Top Bar */}
       <Header />
 
-      {/* Main Content: Hero Buttons + Formação de Alunos */}
-      <main className="flex-1 overflow-hidden relative z-10">
+      {/* Main Content: Hero with Trading Chart Background & Action Buttons */}
+      <main className="flex-1 overflow-hidden relative z-10 flex flex-col justify-center">
         <AnimateIn>
           <Hero />
-        </AnimateIn>
-
-        <AnimateIn delay={150}>
-          <Testimonials />
         </AnimateIn>
       </main>
 
