@@ -1,10 +1,13 @@
 import React from 'react';
 import { TARGET_AFFILIATE_URL, BROKER_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL, WHATSAPP_URL, WHATSAPP_DISPLAY } from '../types';
-import { Shield, ExternalLink, Send, Phone, Award, Bot, MessageSquare, Sparkles } from 'lucide-react';
+import { useSiteConfig } from '../context/AdminConfigContext';
+import { Shield, ExternalLink, Send, Phone, Bot, MessageSquare, Sparkles, Settings } from 'lucide-react';
 
 export const Footer: React.FC = () => {
+  const { config, openAdmin } = useSiteConfig();
+
   return (
-    <footer className="bg-[#05080E] border-t border-slate-800/80 pt-12 pb-20 sm:pb-12 text-xs text-slate-400">
+    <footer className="bg-[#05080E] border-t border-slate-800/80 pt-12 pb-20 sm:pb-12 text-xs text-slate-400 relative z-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Top Footer Section */}
@@ -13,11 +16,11 @@ export const Footer: React.FC = () => {
           {/* Brand Col */}
           <div className="md:col-span-2 space-y-3">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold text-sm">
-                <Bot className="w-4 h-4 text-amber-400" />
+              <div className="w-7 h-7 rounded-full overflow-hidden border border-amber-500/40 flex items-center justify-center">
+                <img src={config.photoUrl} alt={config.brandName} className="w-full h-full object-cover" />
               </div>
               <span className="text-lg font-black text-white font-display">
-                CANDLEX-IA
+                {config.brandName}
               </span>
             </div>
             <p className="text-xs text-slate-400 max-w-md leading-relaxed">
@@ -141,8 +144,18 @@ export const Footer: React.FC = () => {
             As operações em contratos de Opções Binárias e instrumentos de tempo de expiração fixo envolvem risco de perda de capital. Opere apenas quantias adequadas ao seu perfil de gerenciamento de risco. O Robô CandleX-IA é uma ferramenta de automação e auxílio técnico baseada em algoritmos preditivos de Price Action, não constituindo garantia absoluta de lucros. Os resultados passados não garantem lucros futuros.
           </p>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 text-[11px] text-slate-400 font-mono">
-            <span>© {new Date().getFullYear()} CANDLEX-IA. Todos os direitos reservados.</span>
-            <span>WhatsApp Oficial: {WHATSAPP_DISPLAY} · Ref: 363B3</span>
+            <span>© {new Date().getFullYear()} {config.brandName}. Todos os direitos reservados.</span>
+            <div className="flex items-center gap-3">
+              <span>WhatsApp Oficial: {WHATSAPP_DISPLAY}</span>
+              <button
+                type="button"
+                onClick={openAdmin}
+                className="inline-flex items-center gap-1 text-amber-400 hover:text-amber-300 font-semibold cursor-pointer"
+              >
+                <Settings className="w-3 h-3" />
+                <span>ADM</span>
+              </button>
+            </div>
           </div>
         </div>
 

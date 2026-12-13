@@ -7,8 +7,8 @@ export const FaqSection: React.FC = () => {
 
   const faqs: FaqItem[] = [
     {
-      question: 'Como funciona o acesso de 24 horas de teste grátis para comprovar a ferramenta?',
-      answer: 'Liberamos 24 horas de acesso 100% gratuito ao Robô CandleX-IA para você comprovar a assertividade e a alta qualidade da ferramenta operando na corretora HIOVE. Durante o teste de 24 horas você não paga mensalidade, recebe os alertas de confluência em tempo real no Telegram VIP e saca todos os seus lucros diretamente na sua conta bancária via PIX sem travas.',
+      question: 'Como funciona a metodologia do TRADER CONSISTENTE?',
+      answer: 'Nossa metodologia une leitura técnica institucional, gerenciamento rigoroso de banca e ferramentas de apoio em tempo real na corretora HIOVE. Você recebe os alertas e confluências no Telegram VIP e acompanha nossa comunidade oficial no WhatsApp para operar com disciplina e consistência.',
     },
     {
       question: 'O que é o CandleX-IA e como ele opera em Opções Binárias?',

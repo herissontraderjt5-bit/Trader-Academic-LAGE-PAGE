@@ -1,149 +1,134 @@
-import React, { useState, useEffect } from 'react';
-import { BROKER_URL, TELEGRAM_GROUP_URL, WHATSAPP_COMMUNITY_URL, WHATSAPP_TRIAL_URL, LeadFormData } from '../types';
-import { Gift, MessageSquare, Sparkles, Send } from 'lucide-react';
+import React from 'react';
+import { LeadFormData } from '../types';
+import { useSiteConfig, ButtonIconType } from '../context/AdminConfigContext';
+import {
+  MessageSquare,
+  Sparkles,
+  Send,
+  Phone,
+  ExternalLink,
+  TrendingUp,
+  Award,
+  ShieldCheck,
+  Camera,
+} from 'lucide-react';
 
 interface HeroProps {
   onLeadCaptured?: (data: LeadFormData) => void;
 }
 
-export const Hero: React.FC<HeroProps> = () => {
-  const [timeLeft, setTimeLeft] = useState({ hours: 11, minutes: 42, seconds: 19 });
+const renderButtonIcon = (icon: ButtonIconType) => {
+  switch (icon) {
+    case 'sparkles':
+      return <Sparkles className="w-6 h-6 animate-pulse" />;
+    case 'send':
+      return <Send className="w-6 h-6" />;
+    case 'message':
+      return <MessageSquare className="w-6 h-6 animate-pulse" />;
+    case 'phone':
+      return <Phone className="w-6 h-6" />;
+    case 'trending':
+      return <TrendingUp className="w-6 h-6" />;
+    case 'award':
+      return <Award className="w-6 h-6" />;
+    case 'shield':
+      return <ShieldCheck className="w-6 h-6" />;
+    case 'external':
+    default:
+      return <ExternalLink className="w-6 h-6" />;
+  }
+};
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev.seconds > 0) {
-          return { ...prev, seconds: prev.seconds - 1 };
-        } else if (prev.minutes > 0) {
-          return { ...prev, minutes: 59, seconds: 59 };
-        } else if (prev.hours > 0) {
-          return { hours: prev.hours - 1, minutes: 59, seconds: 59 };
-        }
-        return { hours: 12, minutes: 0, seconds: 0 };
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
+export const Hero: React.FC<HeroProps> = () => {
+  const { config, openAdmin } = useSiteConfig();
+  const visibleButtons = config.buttons.filter((b) => b.enabled);
 
   return (
-    <section className="relative min-h-[90vh] flex flex-col items-center justify-center pt-10 pb-16 md:pt-16 md:pb-24 overflow-hidden">
-      {/* Background with low opacity chart */}
-      <div 
-        className="absolute inset-0 z-0 opacity-[0.07] bg-center bg-cover bg-no-repeat mix-blend-luminosity"
-        style={{ backgroundImage: 'url("/bg-chart.jpg")' }}
-      ></div>
-      
+    <section className="relative min-h-[88vh] flex flex-col items-center justify-center pt-10 pb-16 md:pt-14 md:pb-24 overflow-hidden">
       {/* Ambient glowing orbs */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-amber-500/10 rounded-full blur-[160px] pointer-events-none z-0"></div>
+      <div
+        className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] rounded-full blur-[160px] pointer-events-none z-0 opacity-20"
+        style={{ backgroundColor: config.accentColor }}
+      ></div>
       <div className="absolute top-1/2 right-10 w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[140px] pointer-events-none z-0"></div>
 
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-10 w-full">
-        
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8 w-full">
         {/* Main Title */}
-        <div className="space-y-4">
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-extrabold text-white tracking-tight drop-shadow-lg">
-            CANDLEX-IA
+        <div className="space-y-3">
+          <h1 className="text-4xl sm:text-5xl md:text-7xl font-extrabold text-white tracking-tight drop-shadow-lg font-display">
+            {config.brandName}
           </h1>
-          <p className="text-lg sm:text-2xl font-medium text-slate-300 max-w-2xl mx-auto">
-            O Robô com Inteligência Artificial Especializado em Opções Binárias
+          <p className="text-base sm:text-xl font-medium text-slate-300 max-w-2xl mx-auto">
+            {config.brandSubtitle}
           </p>
         </div>
 
-        {/* Real-time Urgency Countdown */}
-        <div className="inline-flex flex-wrap items-center justify-center gap-3 p-3 px-5 sm:px-7 rounded-2xl bg-gradient-to-r from-slate-900/90 via-amber-950/40 to-slate-900/90 border border-amber-500/40 shadow-xl shadow-amber-950/20 text-center mx-auto">
-          <div className="flex items-center gap-2 text-xs font-mono font-bold text-amber-300 uppercase">
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
-            <span>VAGAS PROMOCIONAIS · ENCERRANDO EM:</span>
-          </div>
-          <div className="flex items-center gap-1.5 font-mono text-amber-400 font-black text-sm">
-            <span className="bg-slate-950 px-2 py-1 rounded border border-amber-400/40 shadow-inner">
-              {String(timeLeft.hours).padStart(2, '0')}h
-            </span>
-            <span className="text-amber-400 font-bold">:</span>
-            <span className="bg-slate-950 px-2 py-1 rounded border border-amber-400/40 shadow-inner">
-              {String(timeLeft.minutes).padStart(2, '0')}m
-            </span>
-            <span className="text-amber-400 font-bold">:</span>
-            <span className="bg-slate-950 px-2 py-1 rounded border border-amber-400/40 shadow-inner">
-              {String(timeLeft.seconds).padStart(2, '0')}s
-            </span>
+        {/* Center Photo in the Middle with Quick ADM Edit Trigger */}
+        <div className="flex flex-col items-center justify-center">
+          <div className="relative group">
+            <div
+              className="w-36 h-36 sm:w-44 sm:h-44 rounded-full overflow-hidden bg-slate-900 transition-transform duration-300 group-hover:scale-105"
+              style={{
+                border: `4px solid ${config.photoBorderColor}`,
+                boxShadow: `0 0 40px ${config.photoBorderColor}44`,
+              }}
+            >
+              <img
+                src={config.photoUrl}
+                alt={config.brandName}
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={openAdmin}
+              title="Alterar Foto (Configuração ADM)"
+              className="absolute bottom-1 right-1 p-2.5 rounded-full bg-slate-950/90 hover:bg-amber-400 text-amber-400 hover:text-slate-950 border border-amber-400/50 shadow-lg transition-all cursor-pointer"
+            >
+              <Camera className="w-4 h-4" />
+            </button>
           </div>
         </div>
 
-        {/* 24 Hours Free Button (Direct WhatsApp Trial Link) */}
-        <a
-          href={WHATSAPP_TRIAL_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-block p-[2px] rounded-3xl bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 animate-pulse shadow-[0_0_40px_rgba(245,158,11,0.3)] hover:shadow-[0_0_50px_rgba(245,158,11,0.6)] transform hover:scale-105 active:scale-95 transition-all duration-300 group cursor-pointer"
-        >
-          <div className="bg-[#070B12] group-hover:bg-[#0d1424] rounded-3xl px-8 py-5 flex items-center gap-4 transition-colors">
-            <Gift className="w-10 h-10 text-amber-400 shrink-0 group-hover:rotate-12 transition-transform" />
-            <div className="text-left">
-              <h2 className="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-300">
-                TESTE 24 HORAS GRÁTIS
-              </h2>
-              <p className="text-sm sm:text-base text-slate-300 font-medium">
-                Libere seu acesso sem custo para comprovar a assertividade!
-              </p>
-            </div>
+        {/* Dynamic Action Buttons Grid */}
+        {visibleButtons.length > 0 && (
+          <div
+            className={`pt-2 grid grid-cols-1 ${
+              visibleButtons.length === 1
+                ? 'max-w-md'
+                : visibleButtons.length === 2
+                ? 'sm:grid-cols-2 max-w-2xl'
+                : 'sm:grid-cols-3 max-w-4xl'
+            } gap-4 sm:gap-6 mx-auto w-full`}
+          >
+            {visibleButtons.map((btn) => (
+              <a
+                key={btn.id}
+                href={btn.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  backgroundImage: `linear-gradient(to bottom right, ${btn.bgColor}, ${btn.bgGradientTo})`,
+                  color: btn.textColor,
+                  boxShadow: `0 0 22px ${btn.bgColor}55`,
+                }}
+                className="relative overflow-hidden group flex flex-col items-center justify-center gap-2 px-5 py-5 text-base sm:text-lg font-extrabold rounded-2xl transform hover:-translate-y-1 hover:scale-105 active:scale-95 transition-all duration-300"
+              >
+                <div className="absolute inset-0 bg-white/15 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out"></div>
+                <div className="relative z-10 flex items-center gap-2">
+                  {renderButtonIcon(btn.icon)}
+                  <span>{btn.label}</span>
+                </div>
+                {btn.sublabel && (
+                  <span className="relative z-10 text-xs font-bold bg-black/25 px-2.5 py-1 rounded uppercase tracking-wide">
+                    {btn.sublabel}
+                  </span>
+                )}
+              </a>
+            ))}
           </div>
-        </a>
-
-        {/* Action Buttons Grid */}
-        <div className="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 max-w-4xl mx-auto w-full">
-          {/* Broker Button */}
-          <a
-            href={BROKER_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="relative overflow-hidden group flex flex-col items-center justify-center gap-2 px-5 py-5 text-base sm:text-lg font-black text-white bg-gradient-to-br from-violet-600 to-fuchsia-600 rounded-2xl shadow-[0_0_20px_rgba(192,38,211,0.4)] hover:shadow-[0_0_40px_rgba(192,38,211,0.6)] transform hover:-translate-y-1 hover:scale-105 active:scale-95 transition-all duration-300"
-          >
-            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out"></div>
-            <div className="relative z-10 flex items-center gap-2">
-              <Sparkles className="w-6 h-6 animate-pulse" />
-              <span>Cadastro HIOVE</span>
-            </div>
-            <span className="relative z-10 text-xs font-bold bg-black/20 px-2.5 py-1 rounded text-fuchsia-100 uppercase tracking-wide">
-              Corretora Oficial
-            </span>
-          </a>
-
-          {/* Telegram Group Button */}
-          <a
-            href={TELEGRAM_GROUP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="relative overflow-hidden group flex flex-col items-center justify-center gap-2 px-5 py-5 text-base sm:text-lg font-bold text-white bg-gradient-to-br from-[#229ED9] to-[#1c84b5] rounded-2xl shadow-[0_0_20px_rgba(34,158,217,0.4)] hover:shadow-[0_0_40px_rgba(34,158,217,0.6)] transform hover:-translate-y-1 hover:scale-105 active:scale-95 transition-all duration-300"
-          >
-            <div className="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out"></div>
-            <div className="relative z-10 flex items-center gap-2">
-              <Send className="w-6 h-6 group-hover:animate-ping" style={{ animationDuration: '3s' }} />
-              <span>Grupo Telegram</span>
-            </div>
-            <span className="relative z-10 text-xs text-[#bce2f5] uppercase tracking-wide bg-black/20 px-2.5 py-1 rounded">
-              Sinais VIP
-            </span>
-          </a>
-
-          {/* WhatsApp Community Button */}
-          <a
-            href={WHATSAPP_COMMUNITY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="relative overflow-hidden group flex flex-col items-center justify-center gap-2 px-5 py-5 text-base sm:text-lg font-bold text-white bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl shadow-[0_0_20px_rgba(34,197,94,0.4)] hover:shadow-[0_0_40px_rgba(34,197,94,0.6)] transform hover:-translate-y-1 hover:scale-105 active:scale-95 transition-all duration-300"
-          >
-            <div className="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out"></div>
-            <div className="relative z-10 flex items-center gap-2">
-              <MessageSquare className="w-6 h-6 animate-pulse" />
-              <span>Comunidade WhatsApp</span>
-            </div>
-            <span className="relative z-10 text-xs text-green-100 uppercase tracking-wide bg-black/20 px-2.5 py-1 rounded">
-              Grupo Oficial VIP
-            </span>
-          </a>
-        </div>
-
+        )}
       </div>
     </section>
   );

@@ -4,6 +4,9 @@
  */
 
 import React, { useState } from 'react';
+import { AdminConfigProvider, useSiteConfig } from './context/AdminConfigContext';
+import { B3BackgroundTicker } from './components/B3BackgroundTicker';
+import { AdminModal } from './components/AdminModal';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { ProofBar } from './components/ProofBar';
@@ -23,21 +26,28 @@ import { AnimateIn } from './components/AnimateIn';
 import { SocialProofNotification } from './components/SocialProofNotification';
 import { LeadFormData } from './types';
 
-export default function App() {
+function AppContent() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [lastCapturedLead, setLastCapturedLead] = useState<LeadFormData | null>(null);
+  const { config } = useSiteConfig();
 
   const handleLeadCaptured = (data: LeadFormData) => {
     setLastCapturedLead(data);
   };
 
   return (
-    <div className="min-h-screen bg-[#070B12] text-slate-100 flex flex-col font-sans selection:bg-emerald-500/20 selection:text-emerald-400">
+    <div
+      className="min-h-screen text-slate-100 flex flex-col font-sans selection:bg-emerald-500/20 selection:text-emerald-400 relative"
+      style={{ backgroundColor: config.bgColor }}
+    >
+      {/* B3-style Scrolling Quotes Background + Top Ticker */}
+      <B3BackgroundTicker />
+
       {/* Top Bar following 3-zone contract */}
       <Header onOpenLeadModal={() => setIsModalOpen(true)} />
 
       {/* Main Landing Page Content */}
-      <main className="flex-1 overflow-hidden">
+      <main className="flex-1 overflow-hidden relative z-10">
         {/* Hero Section: CandleX-IA AI Robot & Mentoria */}
         <AnimateIn>
           <Hero onLeadCaptured={handleLeadCaptured} />
@@ -107,6 +117,17 @@ export default function App() {
 
       {/* Fake Social Proof Notifications (Popup Bottom Left) */}
       <SocialProofNotification />
+
+      {/* ADM Configuration Modal */}
+      <AdminModal />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AdminConfigProvider>
+      <AppContent />
+    </AdminConfigProvider>
   );
 }
