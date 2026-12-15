@@ -28,6 +28,13 @@ export interface SiteConfig {
   buttons: ActionButtonConfig[];
 }
 
+export interface AccountSummary {
+  id: string;
+  brandName: string;
+  adminPin: string;
+  updatedAt?: string;
+}
+
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
   brandName: 'TRADER CONSISTENTE',
   brandSubtitle: 'Operações Profissionais · Análise Técnica & Inteligência de Mercado',
@@ -74,11 +81,37 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   ],
 };
 
-const STORAGE_KEY = 'trader_consistente_adm_config_v2';
+export const sanitizeSlug = (raw: string): string =>
+  raw
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9-_]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+const getInitialAccountId = (): string => {
+  if (typeof window === 'undefined') return 'main';
+  const params = new URLSearchParams(window.location.search);
+  const fromQuery = params.get('p');
+  if (fromQuery) {
+    const clean = sanitizeSlug(fromQuery);
+    if (clean) return clean;
+  }
+  const path = window.location.pathname.replace(/^\/+|\/+$/g, '');
+  if (path && path !== 'index.html' && !path.includes('.')) {
+    const cleanPath = sanitizeSlug(path);
+    if (cleanPath) return cleanPath;
+  }
+  return 'main';
+};
+
+const STORAGE_PREFIX = 'trader_consistente_adm_config_v2_';
 const LEGACY_STORAGE_KEY = 'trader_consistente_adm_config_v1';
-const SUPABASE_ROW_ID = 'main';
 
 interface AdminConfigContextValue {
+  accountId: string;
+  isMasterAccount: boolean;
   config: SiteConfig;
   updateConfig: (partial: Partial<SiteConfig>) => void;
   setFullConfig: (next: SiteConfig) => void;
@@ -89,6 +122,9 @@ interface AdminConfigContextValue {
   isAdminOpen: boolean;
   openAdmin: () => void;
   closeAdmin: () => void;
+  listAccounts: () => Promise<AccountSummary[]>;
+  createAccount: (slug: string, brandName: string, adminPin: string, copyCurrentButtons?: boolean) => Promise<{ ok: boolean; error?: string; slug?: string }>;
+  deleteAccount: (slug: string) => Promise<{ ok: boolean; error?: string }>;
 }
 
 const AdminConfigContext = createContext<AdminConfigContextValue | null>(null);
@@ -100,22 +136,28 @@ const mergeWithDefault = (parsed: Partial<SiteConfig>): SiteConfig => ({
 });
 
 export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [accountId] = useState<string>(() => getInitialAccountId());
+  const isMasterAccount = accountId === 'main';
+  const storageKey = `${STORAGE_PREFIX}${accountId}`;
+
   const [storageError, setStorageError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [config, setConfig] = useState<SiteConfig>(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(storageKey);
       if (saved) {
         return mergeWithDefault(JSON.parse(saved));
       }
-      const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
-      if (legacy) {
-        return {
-          ...mergeWithDefault(JSON.parse(legacy)),
-          adminPin: '124324',
-        };
+      if (accountId === 'main') {
+        const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacy) {
+          return {
+            ...mergeWithDefault(JSON.parse(legacy)),
+            adminPin: '124324',
+          };
+        }
       }
     } catch {
       // ignore storage errors
@@ -127,18 +169,18 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const persistLocal = (next: SiteConfig) => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      localStorage.setItem(storageKey, JSON.stringify(next));
     } catch {
       // ignore local quota error if Supabase works
     }
   };
 
-  const persistSupabase = async (next: SiteConfig): Promise<boolean> => {
+  const persistSupabase = async (next: SiteConfig, targetId = accountId): Promise<boolean> => {
     setIsSaving(true);
     try {
       const { error } = await supabase.from('site_config').upsert(
         {
-          id: SUPABASE_ROW_ID,
+          id: targetId,
           config: next,
           updated_at: new Date().toISOString(),
         },
@@ -158,7 +200,7 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   };
 
-  // Load latest config from Supabase on mount
+  // Load latest config for this accountId from Supabase on mount
   useEffect(() => {
     let active = true;
     const loadFromSupabase = async () => {
@@ -166,7 +208,7 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
         const { data, error } = await supabase
           .from('site_config')
           .select('config')
-          .eq('id', SUPABASE_ROW_ID)
+          .eq('id', accountId)
           .maybeSingle();
 
         if (!active) return;
@@ -175,9 +217,8 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
           const merged = mergeWithDefault(data.config as Partial<SiteConfig>);
           setConfig(merged);
           persistLocal(merged);
-        } else if (!error && !data) {
-          // Seed Supabase with current config on first run
-          await persistSupabase(config);
+        } else if (!error && !data && accountId === 'main') {
+          await persistSupabase(config, 'main');
         }
       } catch {
         // Fallback silently to localStorage if offline
@@ -187,7 +228,7 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return () => {
       active = false;
     };
-  }, []);
+  }, [accountId]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -259,9 +300,84 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
     persistSupabase(DEFAULT_SITE_CONFIG);
   };
 
+  const listAccounts = async (): Promise<AccountSummary[]> => {
+    const { data, error } = await supabase
+      .from('site_config')
+      .select('id, config, updated_at')
+      .order('updated_at', { ascending: false });
+
+    if (error || !data) return [];
+
+    return data.map((row) => {
+      const cfg = (row.config || {}) as Partial<SiteConfig>;
+      return {
+        id: row.id as string,
+        brandName: cfg.brandName || row.id,
+        adminPin: cfg.adminPin || '124324',
+        updatedAt: row.updated_at as string | undefined,
+      };
+    });
+  };
+
+  const createAccount = async (
+    rawSlug: string,
+    brandName: string,
+    adminPin: string,
+    copyCurrentButtons = true
+  ): Promise<{ ok: boolean; error?: string; slug?: string }> => {
+    const slug = sanitizeSlug(rawSlug);
+    if (!slug || slug === 'main') {
+      return { ok: false, error: 'Escolha um identificador válido (ex: joao, maria-trader).' };
+    }
+
+    const { data: existing } = await supabase
+      .from('site_config')
+      .select('id')
+      .eq('id', slug)
+      .maybeSingle();
+
+    if (existing) {
+      return { ok: false, error: `Já existe uma conta com o link "${slug}".` };
+    }
+
+    const newConfig: SiteConfig = {
+      ...DEFAULT_SITE_CONFIG,
+      brandName: brandName.trim() || slug.toUpperCase(),
+      adminPin: adminPin.trim() || '1234',
+      buttons: copyCurrentButtons
+        ? config.buttons.map((b) => ({ ...b }))
+        : DEFAULT_SITE_CONFIG.buttons.map((b) => ({ ...b })),
+    };
+
+    const { error } = await supabase.from('site_config').insert({
+      id: slug,
+      config: newConfig,
+      updated_at: new Date().toISOString(),
+    });
+
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+
+    return { ok: true, slug };
+  };
+
+  const deleteAccount = async (slug: string): Promise<{ ok: boolean; error?: string }> => {
+    if (slug === 'main') {
+      return { ok: false, error: 'A conta principal não pode ser excluída.' };
+    }
+    const { error } = await supabase.from('site_config').delete().eq('id', slug);
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+    return { ok: true };
+  };
+
   return (
     <AdminConfigContext.Provider
       value={{
+        accountId,
+        isMasterAccount,
         config,
         updateConfig,
         setFullConfig,
@@ -272,6 +388,9 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
         isAdminOpen,
         openAdmin: () => setIsAdminOpen(true),
         closeAdmin: () => setIsAdminOpen(false),
+        listAccounts,
+        createAccount,
+        deleteAccount,
       }}
     >
       {children}

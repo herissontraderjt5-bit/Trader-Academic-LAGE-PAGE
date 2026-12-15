@@ -1,8 +1,10 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   useSiteConfig,
   ActionButtonConfig,
   ButtonIconType,
+  AccountSummary,
+  sanitizeSlug,
 } from '../context/AdminConfigContext';
 import {
   X,
@@ -20,6 +22,9 @@ import {
   Sliders,
   Eye,
   EyeOff,
+  Users,
+  Copy,
+  ExternalLink,
 } from 'lucide-react';
 
 const ICON_OPTIONS: { value: ButtonIconType; label: string }[] = [
@@ -34,18 +39,100 @@ const ICON_OPTIONS: { value: ButtonIconType; label: string }[] = [
 ];
 
 export const AdminModal: React.FC = () => {
-  const { config, updateConfig, setFullConfig, saveNow, isSaving, storageError, resetConfig, isAdminOpen, closeAdmin } = useSiteConfig();
+  const {
+    accountId,
+    isMasterAccount,
+    config,
+    updateConfig,
+    setFullConfig,
+    saveNow,
+    isSaving,
+    storageError,
+    resetConfig,
+    isAdminOpen,
+    closeAdmin,
+    listAccounts,
+    createAccount,
+    deleteAccount,
+  } = useSiteConfig();
 
   const [unlocked, setUnlocked] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState(false);
-  const [activeTab, setActiveTab] = useState<'perfil' | 'botoes' | 'aparencia' | 'sistema'>('perfil');
+  const [activeTab, setActiveTab] = useState<'perfil' | 'botoes' | 'aparencia' | 'contas' | 'sistema'>('perfil');
   const [savedNotice, setSavedNotice] = useState(false);
   const [importText, setImportText] = useState('');
   const [importMsg, setImportMsg] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Multi-account state
+  const [accounts, setAccounts] = useState<AccountSummary[]>([]);
+  const [loadingAccounts, setLoadingAccounts] = useState(false);
+  const [newSlug, setNewSlug] = useState('');
+  const [newBrandName, setNewBrandName] = useState('');
+  const [newPin, setNewPin] = useState('1234');
+  const [copyButtonsOnCreate, setCopyButtonsOnCreate] = useState(true);
+  const [accountMsg, setAccountMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const refreshAccounts = async () => {
+    setLoadingAccounts(true);
+    const list = await listAccounts();
+    setAccounts(list);
+    setLoadingAccounts(false);
+  };
+
+  useEffect(() => {
+    if (isAdminOpen && unlocked && isMasterAccount && activeTab === 'contas') {
+      refreshAccounts();
+    }
+  }, [isAdminOpen, unlocked, isMasterAccount, activeTab]);
+
   if (!isAdminOpen) return null;
+
+  const getAccountUrl = (slug: string) => {
+    const origin = window.location.origin;
+    if (slug === 'main') return `${origin}/`;
+    return `${origin}/?p=${encodeURIComponent(slug)}`;
+  };
+
+  const handleCopyAccountUrl = async (slug: string) => {
+    const url = getAccountUrl(slug);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedId(slug);
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      // fallback
+    }
+  };
+
+  const handleCreateAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAccountMsg(null);
+    const res = await createAccount(newSlug, newBrandName, newPin, copyButtonsOnCreate);
+    if (!res.ok) {
+      setAccountMsg({ type: 'err', text: res.error || 'Erro ao criar conta.' });
+      return;
+    }
+    setAccountMsg({
+      type: 'ok',
+      text: `Conta "${res.slug}" criada! Envie o link e a senha (${newPin || '1234'}) para a pessoa.`,
+    });
+    setNewSlug('');
+    setNewBrandName('');
+    setNewPin('1234');
+    await refreshAccounts();
+  };
+
+  const handleDeleteAccount = async (slug: string) => {
+    const res = await deleteAccount(slug);
+    if (!res.ok) {
+      setAccountMsg({ type: 'err', text: res.error || 'Erro ao excluir conta.' });
+      return;
+    }
+    await refreshAccounts();
+  };
 
   const handleUnlock = (e: React.FormEvent) => {
     e.preventDefault();
@@ -163,7 +250,7 @@ export const AdminModal: React.FC = () => {
             </div>
             <div>
               <h3 className="text-sm sm:text-base font-extrabold text-white">
-                Painel de Configuração ADM
+                Painel de Configuração ADM {!isMasterAccount && <span className="text-amber-400 font-mono text-xs">({accountId})</span>}
               </h3>
               <p className="text-[11px] text-slate-400">
                 Altere foto, nome, links, cores e cotações B3 em tempo real
@@ -257,6 +344,20 @@ export const AdminModal: React.FC = () => {
                 <Palette className="w-3.5 h-3.5" />
                 <span>Cores & Fundo B3</span>
               </button>
+              {isMasterAccount && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('contas')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    activeTab === 'contas'
+                      ? 'bg-amber-400 text-slate-950'
+                      : 'text-slate-300 hover:bg-slate-800'
+                  }`}
+                >
+                  <Users className="w-3.5 h-3.5" />
+                  <span>Contas / Links</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setActiveTab('sistema')}
@@ -555,6 +656,161 @@ export const AdminModal: React.FC = () => {
                         />
                       </div>
                     </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'contas' && isMasterAccount && (
+                <div className="space-y-5">
+                  <form onSubmit={handleCreateAccount} className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-4">
+                    <div>
+                      <h4 className="text-sm font-bold text-white">Criar Nova Conta / Link Exclusivo</h4>
+                      <p className="text-xs text-slate-400 mt-0.5">
+                        Cada conta gera um link próprio (<span className="font-mono text-amber-300">/?p=nome</span>) com painel ADM e senha individuais para outra pessoa customizar os botões, links, foto e cores dela.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-[11px] text-slate-400 mb-1">Identificador do Link</label>
+                        <input
+                          type="text"
+                          required
+                          value={newSlug}
+                          onChange={(e) => setNewSlug(e.target.value)}
+                          placeholder="ex: joao"
+                          className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white font-mono focus:outline-none focus:border-amber-400"
+                        />
+                        {newSlug && (
+                          <span className="text-[10px] text-amber-300 font-mono mt-1 block truncate">
+                            /?p={sanitizeSlug(newSlug) || '...'}
+                          </span>
+                        )}
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-slate-400 mb-1">Nome na Página</label>
+                        <input
+                          type="text"
+                          required
+                          value={newBrandName}
+                          onChange={(e) => setNewBrandName(e.target.value)}
+                          placeholder="ex: JOÃO TRADER"
+                          className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-amber-400"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-slate-400 mb-1">Senha ADM da Conta</label>
+                        <input
+                          type="text"
+                          required
+                          value={newPin}
+                          onChange={(e) => setNewPin(e.target.value)}
+                          placeholder="ex: 1234"
+                          className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white font-mono focus:outline-none focus:border-amber-400"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                      <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={copyButtonsOnCreate}
+                          onChange={(e) => setCopyButtonsOnCreate(e.target.checked)}
+                          className="rounded border-slate-700 bg-slate-950 text-amber-400"
+                        />
+                        <span>Copiar meus botões atuais como modelo inicial</span>
+                      </label>
+
+                      <button
+                        type="submit"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Criar Conta</span>
+                      </button>
+                    </div>
+
+                    {accountMsg && (
+                      <p className={`text-xs font-semibold ${accountMsg.type === 'ok' ? 'text-emerald-400' : 'text-rose-400'}`}>
+                        {accountMsg.text}
+                      </p>
+                    )}
+                  </form>
+
+                  {/* Accounts List */}
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                        Contas Cadastradas ({accounts.length})
+                      </h4>
+                      <button
+                        type="button"
+                        onClick={refreshAccounts}
+                        className="text-xs text-amber-400 hover:underline font-semibold"
+                      >
+                        {loadingAccounts ? 'Atualizando...' : 'Atualizar lista'}
+                      </button>
+                    </div>
+
+                    {accounts.map((acc) => {
+                      const url = getAccountUrl(acc.id);
+                      return (
+                        <div
+                          key={acc.id}
+                          className="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-bold text-white truncate">{acc.brandName}</span>
+                              {acc.id === 'main' ? (
+                                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                  PRINCIPAL
+                                </span>
+                              ) : (
+                                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                                  ?p={acc.id}
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] font-mono text-slate-400 truncate">
+                              Link: <span className="text-slate-300">{url}</span> · Senha ADM:{' '}
+                              <span className="text-amber-300">{acc.adminPin}</span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleCopyAccountUrl(acc.id)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold"
+                            >
+                              {copiedId === acc.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                              <span>{copiedId === acc.id ? 'Copiado!' : 'Copiar Link'}</span>
+                            </button>
+                            <a
+                              href={url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-semibold"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                              <span>Abrir</span>
+                            </a>
+                            {acc.id !== 'main' && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteAccount(acc.id)}
+                                className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/15 transition-colors"
+                                title="Excluir conta"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
