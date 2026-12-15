@@ -38,7 +38,7 @@ const renderSmallIcon = (icon: ButtonIconType) => {
 };
 
 export const Header: React.FC<HeaderProps> = () => {
-  const { config } = useSiteConfig();
+  const { config, openAdmin } = useSiteConfig();
   const visibleButtons = config.buttons.filter((b) => b.enabled);
 
   return (
@@ -46,24 +46,27 @@ export const Header: React.FC<HeaderProps> = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-18 gap-2">
           {/* Brand Wordmark & Photo */}
-          <a
-            href="#"
-            className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded min-w-0"
-          >
-            <div
-              className="w-9 h-9 rounded-full overflow-hidden shadow-lg transition-all flex-shrink-0"
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={openAdmin}
+              className="w-9 h-9 rounded-full overflow-hidden shadow-lg transition-transform hover:scale-105 active:scale-95 flex-shrink-0 cursor-pointer focus:outline-none"
               style={{ border: `2px solid ${config.photoBorderColor}` }}
+              aria-label="Abrir login"
             >
               <img src={config.photoUrl} alt={config.brandName} className="w-full h-full object-cover" />
-            </div>
-            <span className="text-base sm:text-xl font-black tracking-tight text-white font-display flex items-center gap-1.5 truncate">
-              {config.brandName}
+            </button>
+            <a
+              href="#"
+              className="text-base sm:text-xl font-black tracking-tight text-white font-display flex items-center gap-1.5 truncate focus:outline-none"
+            >
+              <span className="truncate">{config.brandName}</span>
               <span
                 className="inline-block w-2 h-2 rounded-full animate-pulse shrink-0"
                 style={{ backgroundColor: config.accentColor }}
               ></span>
-            </span>
-          </a>
+            </a>
+          </div>
 
           {/* Dynamic Header Action Buttons synced with ADM */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
