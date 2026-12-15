@@ -165,7 +165,24 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return DEFAULT_SITE_CONFIG;
   });
 
-  const [isAdminOpen, setIsAdminOpen] = useState(false);
+  const [isAdminOpen, setIsAdminOpen] = useState(() => {
+    if (typeof window !== 'undefined' && accountId !== 'main') {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('editar') === '1';
+    }
+    return false;
+  });
+
+  const handleCloseAdmin = () => {
+    setIsAdminOpen(false);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('editar')) {
+        url.searchParams.delete('editar');
+        window.history.replaceState({}, '', url.toString());
+      }
+    }
+  };
 
   const persistLocal = (next: SiteConfig) => {
     try {
@@ -387,7 +404,7 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
         resetConfig,
         isAdminOpen,
         openAdmin: () => setIsAdminOpen(true),
-        closeAdmin: () => setIsAdminOpen(false),
+        closeAdmin: handleCloseAdmin,
         listAccounts,
         createAccount,
         deleteAccount,

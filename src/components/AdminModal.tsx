@@ -90,17 +90,18 @@ export const AdminModal: React.FC = () => {
 
   if (!isAdminOpen) return null;
 
-  const getAccountUrl = (slug: string) => {
+  const getAccountUrl = (slug: string, withAdmin = false) => {
     const origin = window.location.origin;
     if (slug === 'main') return `${origin}/`;
-    return `${origin}/?p=${encodeURIComponent(slug)}`;
+    return `${origin}/?p=${encodeURIComponent(slug)}${withAdmin ? '&editar=1' : ''}`;
   };
 
-  const handleCopyAccountUrl = async (slug: string) => {
-    const url = getAccountUrl(slug);
+  const handleCopyAccountUrl = async (slug: string, withAdmin = false) => {
+    const url = getAccountUrl(slug, withAdmin);
+    const key = withAdmin ? `${slug}-adm` : slug;
     try {
       await navigator.clipboard.writeText(url);
-      setCopiedId(slug);
+      setCopiedId(key);
       setTimeout(() => setCopiedId(null), 2000);
     } catch {
       // fallback
@@ -151,34 +152,44 @@ export const AdminModal: React.FC = () => {
 
     const reader = new FileReader();
     reader.onload = (ev) => {
+      const result = ev.target?.result;
+      if (typeof result !== 'string') return;
+
       const img = new Image();
       img.onload = () => {
-        // Resize to max 320x320 to keep localStorage lightweight and fast
-        const maxSize = 320;
-        let width = img.width;
-        let height = img.height;
-        if (width > height && width > maxSize) {
-          height = Math.round((height * maxSize) / width);
-          width = maxSize;
-        } else if (height > maxSize) {
-          width = Math.round((width * maxSize) / height);
-          height = maxSize;
+        try {
+          const maxSize = 320;
+          let width = img.width;
+          let height = img.height;
+          if (width > height && width > maxSize) {
+            height = Math.round((height * maxSize) / width);
+            width = maxSize;
+          } else if (height > maxSize) {
+            width = Math.round((width * maxSize) / height);
+            height = maxSize;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            updateConfig({ photoUrl: dataUrl });
+            return;
+          }
+        } catch {
+          // fallback below
         }
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
-          updateConfig({ photoUrl: dataUrl });
-        }
+        updateConfig({ photoUrl: result });
       };
-      if (typeof ev.target?.result === 'string') {
-        img.src = ev.target.result;
-      }
+      img.onerror = () => {
+        updateConfig({ photoUrl: result });
+      };
+      img.src = result;
     };
     reader.readAsDataURL(file);
+    e.target.value = '';
   };
 
   const handleUpdateButton = (id: string, patch: Partial<ActionButtonConfig>) => {
@@ -571,33 +582,65 @@ export const AdminModal: React.FC = () => {
                           </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-4 pt-1">
-                          <div className="flex items-center gap-2">
-                            <label className="text-[11px] text-slate-400">Cor 1:</label>
-                            <input
-                              type="color"
-                              value={btn.bgColor}
-                              onChange={(e) => handleUpdateButton(btn.id, { bgColor: e.target.value })}
-                              className="w-7 h-7 rounded cursor-pointer bg-transparent border-0"
-                            />
+                        <div className="space-y-2.5 pt-1">
+                          <div className="flex flex-wrap items-center gap-4">
+                            <div className="flex items-center gap-2">
+                              <label className="text-[11px] text-slate-400">Cor 1:</label>
+                              <input
+                                type="color"
+                                value={btn.bgColor}
+                                onChange={(e) => handleUpdateButton(btn.id, { bgColor: e.target.value })}
+                                className="w-7 h-7 rounded cursor-pointer bg-transparent border-0"
+                              />
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <label className="text-[11px] text-slate-400">Cor 2 (Gradiente):</label>
+                              <input
+                                type="color"
+                                value={btn.bgGradientTo}
+                                onChange={(e) => handleUpdateButton(btn.id, { bgGradientTo: e.target.value })}
+                                className="w-7 h-7 rounded cursor-pointer bg-transparent border-0"
+                              />
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <label className="text-[11px] text-slate-400">Cor do Texto:</label>
+                              <input
+                                type="color"
+                                value={btn.textColor}
+                                onChange={(e) => handleUpdateButton(btn.id, { textColor: e.target.value })}
+                                className="w-7 h-7 rounded cursor-pointer bg-transparent border-0"
+                              />
+                            </div>
                           </div>
-                          <div className="flex items-center gap-2">
-                            <label className="text-[11px] text-slate-400">Cor 2 (Gradiente):</label>
-                            <input
-                              type="color"
-                              value={btn.bgGradientTo}
-                              onChange={(e) => handleUpdateButton(btn.id, { bgGradientTo: e.target.value })}
-                              className="w-7 h-7 rounded cursor-pointer bg-transparent border-0"
-                            />
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <label className="text-[11px] text-slate-400">Cor do Texto:</label>
-                            <input
-                              type="color"
-                              value={btn.textColor}
-                              onChange={(e) => handleUpdateButton(btn.id, { textColor: e.target.value })}
-                              className="w-7 h-7 rounded cursor-pointer bg-transparent border-0"
-                            />
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-[10px] text-slate-400 mr-1">Cores rápidas:</span>
+                            {[
+                              { name: 'Dourado', c1: '#f59e0b', c2: '#d97706', txt: '#020617' },
+                              { name: 'Verde', c1: '#10b981', c2: '#16a34a', txt: '#ffffff' },
+                              { name: 'Azul', c1: '#229ED9', c2: '#1c84b5', txt: '#ffffff' },
+                              { name: 'Roxo', c1: '#7c3aed', c2: '#c026d3', txt: '#ffffff' },
+                              { name: 'Vermelho', c1: '#ef4444', c2: '#dc2626', txt: '#ffffff' },
+                              { name: 'Escuro', c1: '#1e293b', c2: '#0f172a', txt: '#ffffff' },
+                            ].map((preset) => (
+                              <button
+                                key={preset.name}
+                                type="button"
+                                onClick={() =>
+                                  handleUpdateButton(btn.id, {
+                                    bgColor: preset.c1,
+                                    bgGradientTo: preset.c2,
+                                    textColor: preset.txt,
+                                  })
+                                }
+                                style={{
+                                  backgroundImage: `linear-gradient(to right, ${preset.c1}, ${preset.c2})`,
+                                  color: preset.txt,
+                                }}
+                                className="px-2 py-0.5 rounded text-[10px] font-bold hover:scale-105 transition-transform"
+                              >
+                                {preset.name}
+                              </button>
+                            ))}
                           </div>
                         </div>
                       </div>
@@ -779,15 +822,26 @@ export const AdminModal: React.FC = () => {
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-2 shrink-0">
+                          <div className="flex flex-wrap items-center gap-2 shrink-0">
                             <button
                               type="button"
-                              onClick={() => handleCopyAccountUrl(acc.id)}
+                              onClick={() => handleCopyAccountUrl(acc.id, false)}
                               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold"
                             >
                               {copiedId === acc.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                              <span>{copiedId === acc.id ? 'Copiado!' : 'Copiar Link'}</span>
+                              <span>{copiedId === acc.id ? 'Copiado!' : 'Link Público'}</span>
                             </button>
+                            {acc.id !== 'main' && (
+                              <button
+                                type="button"
+                                onClick={() => handleCopyAccountUrl(acc.id, true)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold"
+                                title="Link direto para a pessoa abrir o ADM da conta dela"
+                              >
+                                {copiedId === `${acc.id}-adm` ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Lock className="w-3.5 h-3.5" />}
+                                <span>{copiedId === `${acc.id}-adm` ? 'Copiado!' : 'Link ADM'}</span>
+                              </button>
+                            )}
                             <a
                               href={url}
                               target="_blank"
