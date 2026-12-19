@@ -10,9 +10,10 @@ import { AdminModal } from './components/AdminModal';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { AnimateIn } from './components/AnimateIn';
+import { InAppBrowserBanner, InAppBrowserModal } from './components/InAppBrowserModal';
 
 function AppContent() {
-  const { config, accountId, isLoadingAccount, accountNotFound } = useSiteConfig();
+  const { config, accountId, isLoadingAccount, accountNotFound, pendingExternalLink, setPendingExternalLink } = useSiteConfig();
 
   if (isLoadingAccount) {
     return (
@@ -55,6 +56,9 @@ function AppContent() {
       className="min-h-screen text-slate-100 flex flex-col font-sans selection:bg-emerald-500/20 selection:text-emerald-400 relative"
       style={{ backgroundColor: config.bgColor }}
     >
+      {/* TikTok In-App Browser Helper Banner */}
+      <InAppBrowserBanner />
+
       {/* Prominent Single-Row B3 Quotes Ticker at the Top */}
       <B3BackgroundTicker />
 
@@ -70,6 +74,12 @@ function AppContent() {
 
       {/* Hidden ADM Configuration Modal */}
       <AdminModal />
+
+      {/* TikTok In-App Browser Link Helper Modal */}
+      <InAppBrowserModal
+        pendingLink={pendingExternalLink}
+        onClose={() => setPendingExternalLink(null)}
+      />
     </div>
   );
 }

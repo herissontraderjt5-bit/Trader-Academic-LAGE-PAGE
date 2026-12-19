@@ -124,6 +124,8 @@ interface AdminConfigContextValue {
   isAdminOpen: boolean;
   openAdmin: () => void;
   closeAdmin: () => void;
+  pendingExternalLink: { url: string; label: string } | null;
+  setPendingExternalLink: (link: { url: string; label: string } | null) => void;
   listAccounts: () => Promise<AccountSummary[]>;
   createAccount: (slug: string, brandName: string, adminPin: string, copyCurrentButtons?: boolean) => Promise<{ ok: boolean; error?: string; slug?: string }>;
   deleteAccount: (slug: string) => Promise<{ ok: boolean; error?: string }>;
@@ -191,6 +193,7 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
     return false;
   });
+  const [pendingExternalLink, setPendingExternalLink] = useState<{ url: string; label: string } | null>(null);
 
   const handleCloseAdmin = () => {
     setIsAdminOpen(false);
@@ -453,6 +456,8 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
         isAdminOpen,
         openAdmin: () => setIsAdminOpen(true),
         closeAdmin: handleCloseAdmin,
+        pendingExternalLink,
+        setPendingExternalLink,
         listAccounts,
         createAccount,
         deleteAccount,

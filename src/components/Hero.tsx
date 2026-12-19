@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { LeadFormData } from '../types';
 import { useSiteConfig, ButtonIconType } from '../context/AdminConfigContext';
+import { isTikTokInAppBrowser } from './InAppBrowserModal';
 import {
   MessageSquare,
   Sparkles,
@@ -39,7 +40,7 @@ const renderButtonIcon = (icon: ButtonIconType) => {
 };
 
 export const Hero: React.FC<HeroProps> = () => {
-  const { config, openAdmin } = useSiteConfig();
+  const { config, openAdmin, setPendingExternalLink } = useSiteConfig();
   const visibleButtons = config.buttons.filter((b) => b.enabled);
   const [secretClicks, setSecretClicks] = useState(0);
 
@@ -167,6 +168,12 @@ export const Hero: React.FC<HeroProps> = () => {
                 href={btn.url}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(e) => {
+                  if (isTikTokInAppBrowser()) {
+                    e.preventDefault();
+                    setPendingExternalLink({ url: btn.url, label: btn.label });
+                  }
+                }}
                 style={{
                   backgroundImage: `linear-gradient(to bottom right, ${btn.bgColor}, ${btn.bgGradientTo})`,
                   color: btn.textColor,
