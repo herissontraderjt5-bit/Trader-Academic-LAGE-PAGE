@@ -112,6 +112,8 @@ const LEGACY_STORAGE_KEY = 'trader_consistente_adm_config_v1';
 interface AdminConfigContextValue {
   accountId: string;
   isMasterAccount: boolean;
+  isLoadingAccount: boolean;
+  accountNotFound: boolean;
   config: SiteConfig;
   updateConfig: (partial: Partial<SiteConfig>) => void;
   setFullConfig: (next: SiteConfig) => void;
@@ -142,6 +144,15 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const [storageError, setStorageError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [accountNotFound, setAccountNotFound] = useState(false);
+  const [isLoadingAccount, setIsLoadingAccount] = useState<boolean>(() => {
+    if (accountId === 'main') return false;
+    try {
+      return !localStorage.getItem(storageKey);
+    } catch {
+      return true;
+    }
+  });
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [config, setConfig] = useState<SiteConfig>(() => {
@@ -161,6 +172,14 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
       }
     } catch {
       // ignore storage errors
+    }
+    if (accountId !== 'main') {
+      return {
+        ...DEFAULT_SITE_CONFIG,
+        brandName: accountId.toUpperCase(),
+        brandSubtitle: '',
+        buttons: [],
+      };
     }
     return DEFAULT_SITE_CONFIG;
   });
@@ -239,13 +258,25 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
         if (!error && data?.weights && typeof data.weights === 'object') {
           const merged = mergeWithDefault(data.weights as Partial<SiteConfig>);
+          setAccountNotFound(false);
           setConfig(merged);
           persistLocal(merged);
-        } else if (!error && !data && accountId === 'main') {
-          await persistSupabase(config, 'main');
+        } else if (!error && !data) {
+          if (accountId === 'main') {
+            await persistSupabase(config, 'main');
+          } else {
+            setAccountNotFound(true);
+            try {
+              localStorage.removeItem(storageKey);
+            } catch {
+              // ignore
+            }
+          }
         }
       } catch {
         // Fallback silently to localStorage if offline
+      } finally {
+        if (active) setIsLoadingAccount(false);
       }
     };
     loadFromSupabase();
@@ -410,6 +441,8 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
       value={{
         accountId,
         isMasterAccount,
+        isLoadingAccount,
+        accountNotFound,
         config,
         updateConfig,
         setFullConfig,

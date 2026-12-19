@@ -30,8 +30,15 @@ function getBaseHtml(): string {
 
 export default async function handler(req: any, res: any) {
   const rawP = Array.isArray(req.query?.p) ? req.query.p[0] : req.query?.p;
+  let rawSlug = rawP ? String(rawP) : '';
+  if (!rawSlug && req.url) {
+    const pathname = String(req.url).split('?')[0].replace(/^\/+|\/+$/g, '');
+    if (pathname && pathname !== 'index.html' && !pathname.startsWith('api/') && !pathname.includes('.')) {
+      rawSlug = pathname;
+    }
+  }
   const slug =
-    String(rawP || 'main')
+    rawSlug
       .toLowerCase()
       .trim()
       .replace(/[^a-z0-9_-]/g, '') || 'main';

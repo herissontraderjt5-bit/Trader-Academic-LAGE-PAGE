@@ -12,7 +12,43 @@ import { Hero } from './components/Hero';
 import { AnimateIn } from './components/AnimateIn';
 
 function AppContent() {
-  const { config } = useSiteConfig();
+  const { config, accountId, isLoadingAccount, accountNotFound } = useSiteConfig();
+
+  if (isLoadingAccount) {
+    return (
+      <div
+        className="min-h-screen text-slate-100 flex items-center justify-center font-sans"
+        style={{ backgroundColor: config.bgColor }}
+      >
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 rounded-full border-2 border-amber-400 border-t-transparent animate-spin" />
+          <span className="text-xs text-slate-400 font-mono">Carregando perfil...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (accountNotFound) {
+    return (
+      <div
+        className="min-h-screen text-slate-100 flex items-center justify-center p-6 font-sans"
+        style={{ backgroundColor: config.bgColor }}
+      >
+        <div className="max-w-md w-full rounded-2xl bg-slate-900/90 border border-slate-800 p-8 text-center space-y-4 shadow-2xl">
+          <h1 className="text-xl font-extrabold text-white">Perfil não encontrado</h1>
+          <p className="text-sm text-slate-400">
+            O link <span className="font-mono text-amber-400">{accountId}</span> ainda não foi criado no painel ADM.
+          </p>
+          <a
+            href="/"
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition-all"
+          >
+            Ir para a página principal
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
