@@ -15,6 +15,7 @@ function escapeHtml(str: string): string {
 
 function getBaseHtml(): string {
   const candidates = [
+    path.join(process.cwd(), 'dist', '_app.html'),
     path.join(process.cwd(), 'dist', 'index.html'),
     path.join(process.cwd(), 'index.html'),
   ];
@@ -122,9 +123,14 @@ export default async function handler(req: any, res: any) {
     `<meta name="twitter:image" content="${safeImg}" />`,
   ].join('\n    ');
 
+  html = html.replace(
+    /<link\s+rel="icon"[^>]*\/?>/i,
+    `<link rel="icon" type="image/png" href="${safeImg}" />`
+  );
+
   html = html.replace(/<\/head>/i, `    ${extraMeta}\n  </head>`);
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=10, stale-while-revalidate=30');
   return res.status(200).send(html);
 }

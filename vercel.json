@@ -1,7 +1,7 @@
 {
   "functions": {
     "api/page.ts": {
-      "includeFiles": "dist/index.html"
+      "includeFiles": "dist/_app.html"
     },
     "api/avatar.ts": {
       "includeFiles": "public/**"
