@@ -1,21 +1,23 @@
 import fs from 'fs';
 import path from 'path';
 
-const SUPABASE_URL =
-  process.env.VITE_SUPABASE_URL || 'https://xtvlcdwlwsczrbiezuvz.supabase.co';
+const SUPABASE_URL = 'https://qxojtaqselrgitdmmora.supabase.co';
 const SUPABASE_KEY =
-  process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable__5mZDiGNnMxoqVGMBKlXNQ_4pF4x2Z5';
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF4b2p0YXFzZWxyZ2l0ZG1tb3JhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI4NDk2OTcsImV4cCI6MjEwODQyNTY5N30.uXue9bIJhkIbPqLXhqpIpf2W_rdKUT9v-sce4E310oo';
 
 export default async function handler(req: any, res: any) {
   const rawP = Array.isArray(req.query?.p) ? req.query.p[0] : req.query?.p;
-  const slug = String(rawP || 'main')
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9_-]/g, '') || 'main';
+  const slug =
+    String(rawP || 'main')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9_-]/g, '') || 'main';
+
+  const rowId = `lage_page_${slug}`;
 
   try {
     const resp = await fetch(
-      `${SUPABASE_URL}/rest/v1/site_config?id=eq.${encodeURIComponent(slug)}&select=config`,
+      `${SUPABASE_URL}/rest/v1/app_settings?id=eq.${encodeURIComponent(rowId)}&select=weights`,
       {
         headers: {
           apikey: SUPABASE_KEY,
@@ -25,8 +27,8 @@ export default async function handler(req: any, res: any) {
     );
 
     if (resp.ok) {
-      const rows = (await resp.json()) as Array<{ config?: { photoUrl?: string } }>;
-      const photoUrl = rows?.[0]?.config?.photoUrl;
+      const rows = (await resp.json()) as Array<{ weights?: { photoUrl?: string } }>;
+      const photoUrl = rows?.[0]?.weights?.photoUrl;
 
       if (photoUrl && typeof photoUrl === 'string') {
         const dataMatch = photoUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
@@ -57,7 +59,6 @@ export default async function handler(req: any, res: any) {
     }
   } catch { }
 
-  // Fallback para /profile.png
   const fallback = path.join(process.cwd(), 'public', 'profile.png');
   if (fs.existsSync(fallback)) {
     res.setHeader('Content-Type', 'image/png');

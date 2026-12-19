@@ -192,13 +192,20 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }
   };
 
+  const getRowId = (id: string) => `lage_page_${id}`;
+
   const persistSupabase = async (next: SiteConfig, targetId = accountId): Promise<boolean> => {
     setIsSaving(true);
     try {
-      const { error } = await supabase.from('site_config').upsert(
+      const { error } = await supabase.from('app_settings').upsert(
         {
-          id: targetId,
-          config: next,
+          id: getRowId(targetId),
+          weights: next,
+          thresholds: {
+            brandName: next.brandName,
+            adminPin: next.adminPin,
+            updatedAt: Date.now(),
+          },
           updated_at: new Date().toISOString(),
         },
         { onConflict: 'id' }
@@ -223,15 +230,15 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
     const loadFromSupabase = async () => {
       try {
         const { data, error } = await supabase
-          .from('site_config')
-          .select('config')
-          .eq('id', accountId)
+          .from('app_settings')
+          .select('weights')
+          .eq('id', getRowId(accountId))
           .maybeSingle();
 
         if (!active) return;
 
-        if (!error && data?.config) {
-          const merged = mergeWithDefault(data.config as Partial<SiteConfig>);
+        if (!error && data?.weights && typeof data.weights === 'object') {
+          const merged = mergeWithDefault(data.weights as Partial<SiteConfig>);
           setConfig(merged);
           persistLocal(merged);
         } else if (!error && !data && accountId === 'main') {
@@ -319,17 +326,19 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const listAccounts = async (): Promise<AccountSummary[]> => {
     const { data, error } = await supabase
-      .from('site_config')
-      .select('id, config, updated_at')
+      .from('app_settings')
+      .select('id, weights, updated_at')
+      .like('id', 'lage_page_%')
       .order('updated_at', { ascending: false });
 
     if (error || !data) return [];
 
     return data.map((row) => {
-      const cfg = (row.config || {}) as Partial<SiteConfig>;
+      const slug = String(row.id).replace(/^lage_page_/, '');
+      const cfg = (row.weights || {}) as Partial<SiteConfig>;
       return {
-        id: row.id as string,
-        brandName: cfg.brandName || row.id,
+        id: slug,
+        brandName: cfg.brandName || slug,
         adminPin: cfg.adminPin || '124324',
         updatedAt: row.updated_at as string | undefined,
       };
@@ -347,10 +356,11 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
       return { ok: false, error: 'Escolha um identificador válido (ex: joao, maria-trader).' };
     }
 
+    const rowId = getRowId(slug);
     const { data: existing } = await supabase
-      .from('site_config')
+      .from('app_settings')
       .select('id')
-      .eq('id', slug)
+      .eq('id', rowId)
       .maybeSingle();
 
     if (existing) {
@@ -366,9 +376,14 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
         : DEFAULT_SITE_CONFIG.buttons.map((b) => ({ ...b })),
     };
 
-    const { error } = await supabase.from('site_config').insert({
-      id: slug,
-      config: newConfig,
+    const { error } = await supabase.from('app_settings').insert({
+      id: rowId,
+      weights: newConfig,
+      thresholds: {
+        brandName: newConfig.brandName,
+        adminPin: newConfig.adminPin,
+        updatedAt: Date.now(),
+      },
       updated_at: new Date().toISOString(),
     });
 
@@ -383,7 +398,7 @@ export const AdminConfigProvider: React.FC<{ children: React.ReactNode }> = ({ c
     if (slug === 'main') {
       return { ok: false, error: 'A conta principal não pode ser excluída.' };
     }
-    const { error } = await supabase.from('site_config').delete().eq('id', slug);
+    const { error } = await supabase.from('app_settings').delete().eq('id', getRowId(slug));
     if (error) {
       return { ok: false, error: error.message };
     }
