@@ -1,6 +1,5 @@
 import React from 'react';
 import { useSiteConfig, ButtonIconType } from '../context/AdminConfigContext';
-import { isTikTokInAppBrowser } from './InAppBrowserModal';
 import {
   Send,
   MessageSquare,
@@ -39,7 +38,7 @@ const renderSmallIcon = (icon: ButtonIconType) => {
 };
 
 export const Header: React.FC<HeaderProps> = () => {
-  const { config, openAdmin, setPendingExternalLink } = useSiteConfig();
+  const { config, openAdmin } = useSiteConfig();
   const visibleButtons = config.buttons.filter((b) => b.enabled);
 
   return (
@@ -77,12 +76,6 @@ export const Header: React.FC<HeaderProps> = () => {
                 href={btn.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={(e) => {
-                  if (isTikTokInAppBrowser()) {
-                    e.preventDefault();
-                    setPendingExternalLink({ url: btn.url, label: btn.label });
-                  }
-                }}
                 style={{
                   backgroundImage: `linear-gradient(to right, ${btn.bgColor}, ${btn.bgGradientTo})`,
                   color: btn.textColor,
