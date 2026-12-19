@@ -1,0 +1,124 @@
+import fs from 'fs';
+import path from 'path';
+
+const SUPABASE_URL =
+  process.env.VITE_SUPABASE_URL || 'https://xtvlcdwlwsczrbiezuvz.supabase.co';
+const SUPABASE_KEY =
+  process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable__5mZDiGNnMxoqVGMBKlXNQ_4pF4x2Z5';
+
+function escapeHtml(str: string): string {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function getBaseHtml(): string {
+  const candidates = [
+    path.join(process.cwd(), 'dist', 'index.html'),
+    path.join(process.cwd(), 'index.html'),
+  ];
+  for (const file of candidates) {
+    try {
+      if (fs.existsSync(file)) {
+        return fs.readFileSync(file, 'utf8');
+      }
+    } catch { }
+  }
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8" /><title>TRADER CONSISTENTE</title></head><body><div id="root"></div></body></html>`;
+}
+
+export default async function handler(req: any, res: any) {
+  const rawP = Array.isArray(req.query?.p) ? req.query.p[0] : req.query?.p;
+  const slug =
+    String(rawP || 'main')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9_-]/g, '') || 'main';
+
+  const proto = String(req.headers['x-forwarded-proto'] || 'https');
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'trader-academic-lage-page.vercel.app');
+  const origin = `${proto}://${host}`;
+
+  let title = 'TRADER CONSISTENTE | Mercado Financeiro & Consistência';
+  let description =
+    'TRADER CONSISTENTE: Operações profissionais, análise técnica, gestão de risco e comunidade oficial.';
+  let imageUrl = `${origin}/favicon.png`;
+  let updatedTag = '';
+
+  try {
+    const resp = await fetch(
+      `${SUPABASE_URL}/rest/v1/site_config?id=eq.${encodeURIComponent(slug)}&select=config,updated_at`,
+      {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+        },
+      }
+    );
+
+    if (resp.ok) {
+      const rows = (await resp.json()) as Array<{
+        config?: { brandName?: string; brandSubtitle?: string; photoUrl?: string };
+        updated_at?: string;
+      }>;
+      const row = rows?.[0];
+      const cfg = row?.config;
+      if (cfg) {
+        if (cfg.brandName && cfg.brandName.trim()) {
+          title = `${cfg.brandName.trim()} | Mercado Financeiro`;
+        }
+        if (cfg.brandSubtitle && cfg.brandSubtitle.trim()) {
+          description = cfg.brandSubtitle.trim();
+        }
+        updatedTag = row?.updated_at ? `&v=${encodeURIComponent(row.updated_at)}` : '';
+        if (cfg.photoUrl && cfg.photoUrl.trim()) {
+          if (/^https?:\/\//i.test(cfg.photoUrl.trim())) {
+            imageUrl = cfg.photoUrl.trim();
+          } else {
+            imageUrl = `${origin}/api/avatar?p=${encodeURIComponent(slug)}${updatedTag}`;
+          }
+        }
+      }
+    }
+  } catch { }
+
+  const safeTitle = escapeHtml(title);
+  const safeDesc = escapeHtml(description);
+  const safeImg = escapeHtml(imageUrl);
+  const pageUrl = escapeHtml(slug === 'main' ? origin : `${origin}/?p=${encodeURIComponent(slug)}`);
+
+  let html = getBaseHtml();
+
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`);
+  html = html.replace(
+    /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+    `<meta name="description" content="${safeDesc}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+    `<meta property="og:title" content="${safeTitle}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+    `<meta property="og:description" content="${safeDesc}" />`
+  );
+
+  // Remove tags antigas de og:image / og:url / twitter:image caso existam
+  html = html.replace(/<meta\s+property="og:image"[^>]*\/?>/gi, '');
+  html = html.replace(/<meta\s+property="og:url"[^>]*\/?>/gi, '');
+  html = html.replace(/<meta\s+name="twitter:image"[^>]*\/?>/gi, '');
+
+  const extraMeta = [
+    `<meta property="og:url" content="${pageUrl}" />`,
+    `<meta property="og:image" content="${safeImg}" />`,
+    `<meta name="twitter:image" content="${safeImg}" />`,
+  ].join('\n    ');
+
+  html = html.replace(/<\/head>/i, `    ${extraMeta}\n  </head>`);
+
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+  return res.status(200).send(html);
+}

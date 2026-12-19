@@ -1,0 +1,16 @@
+{
+  "functions": {
+    "api/page.ts": {
+      "includeFiles": "dist/index.html"
+    },
+    "api/avatar.ts": {
+      "includeFiles": "public/**"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/page"
+    }
+  ]
+}
