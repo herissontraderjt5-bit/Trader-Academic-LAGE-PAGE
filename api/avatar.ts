@@ -1,9 +1,9 @@
 import fs from 'fs';
 import path from 'path';
 
-const SUPABASE_URL = 'https://wfuqvpaywzhgervrophd.supabase.co';
+const SUPABASE_URL = 'https://qxojtaqselrgitdmmora.supabase.co';
 const SUPABASE_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndmdXF2cGF5d3poZ2VydnJvcGhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2Njk1MTEsImV4cCI6MjExMzI0NTUxMX0.Y-wNyO7keq-W7WcGWPXZq5q8nuSt9uc9VKnYQN8ujw4';
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF4b2p0YXFzZWxyZ2l0ZG1tb3JhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI4NDk2OTcsImV4cCI6MjEwODQyNTY5N30.uXue9bIJhkIbPqLXhqpIpf2W_rdKUT9v-sce4E310oo';
 
 export default async function handler(req: any, res: any) {
   const rawP = Array.isArray(req.query?.p) ? req.query.p[0] : req.query?.p;
